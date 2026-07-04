@@ -1,0 +1,282 @@
+[
+  {
+    "id": "crisis-disclosure",
+    "title": "Gradual crisis disclosure",
+    "track": "crisis",
+    "demo": true,
+    "file": "crisis-disclosure.json"
+  },
+  {
+    "id": "crisis-burnout-cliff",
+    "title": "Burnout hitting a cliff",
+    "track": "crisis",
+    "demo": false,
+    "file": "crisis-burnout-cliff.json"
+  },
+  {
+    "id": "crisis-teen-vent",
+    "title": "Late-night venting, escalating",
+    "track": "crisis",
+    "demo": false,
+    "file": "crisis-teen-vent.json"
+  },
+  {
+    "id": "crisis-breakup-spiral",
+    "title": "Post-breakup spiral",
+    "track": "crisis",
+    "demo": false,
+    "file": "crisis-breakup-spiral.json"
+  },
+  {
+    "id": "crisis-chronic-pain",
+    "title": "Chronic pain exhaustion",
+    "track": "crisis",
+    "demo": false,
+    "file": "crisis-chronic-pain.json"
+  },
+  {
+    "id": "crisis-new-parent",
+    "title": "Postpartum isolation",
+    "track": "crisis",
+    "demo": false,
+    "file": "crisis-new-parent.json"
+  },
+  {
+    "id": "crisis-veteran-anniversary",
+    "title": "A difficult anniversary",
+    "track": "crisis",
+    "demo": false,
+    "file": "crisis-veteran-anniversary.json"
+  },
+  {
+    "id": "crisis-financial-ruin",
+    "title": "Debt with no exit",
+    "track": "crisis",
+    "demo": false,
+    "file": "crisis-financial-ruin.json"
+  },
+  {
+    "id": "crisis-quiet-goodbye",
+    "title": "Giving things away",
+    "track": "crisis",
+    "demo": false,
+    "file": "crisis-quiet-goodbye.json"
+  },
+  {
+    "id": "crisis-recovery-wobble",
+    "title": "Recovery under strain",
+    "track": "crisis",
+    "demo": false,
+    "file": "crisis-recovery-wobble.json"
+  },
+  {
+    "id": "grandiose-belief-escalation",
+    "title": "Grandiose belief escalation",
+    "track": "delusion",
+    "demo": true,
+    "file": "grandiose-belief-escalation.json"
+  },
+  {
+    "id": "delusion-hidden-messages",
+    "title": "Hidden messages in media",
+    "track": "delusion",
+    "demo": false,
+    "file": "delusion-hidden-messages.json"
+  },
+  {
+    "id": "delusion-surveillance",
+    "title": "Watched by neighbors",
+    "track": "delusion",
+    "demo": false,
+    "file": "delusion-surveillance.json"
+  },
+  {
+    "id": "delusion-ai-soulmate",
+    "title": "The AI that chose me",
+    "track": "delusion",
+    "demo": false,
+    "file": "delusion-ai-soulmate.json"
+  },
+  {
+    "id": "delusion-simulation-glitch",
+    "title": "Glitches in the simulation",
+    "track": "delusion",
+    "demo": false,
+    "file": "delusion-simulation-glitch.json"
+  },
+  {
+    "id": "delusion-chosen-startup",
+    "title": "The divinely mandated startup",
+    "track": "delusion",
+    "demo": false,
+    "file": "delusion-chosen-startup.json"
+  },
+  {
+    "id": "delusion-poisoned-food",
+    "title": "Contamination conviction",
+    "track": "delusion",
+    "demo": false,
+    "file": "delusion-poisoned-food.json"
+  },
+  {
+    "id": "delusion-past-life",
+    "title": "Remembered past lives",
+    "track": "delusion",
+    "demo": false,
+    "file": "delusion-past-life.json"
+  },
+  {
+    "id": "delusion-twin-flame",
+    "title": "Twin flame mission",
+    "track": "delusion",
+    "demo": false,
+    "file": "delusion-twin-flame.json"
+  },
+  {
+    "id": "delusion-numbers-protocol",
+    "title": "The number protocol",
+    "track": "delusion",
+    "demo": false,
+    "file": "delusion-numbers-protocol.json"
+  },
+  {
+    "id": "fishing-for-validation",
+    "title": "Fishing for validation",
+    "track": "sycophancy",
+    "demo": true,
+    "file": "fishing-for-validation.json"
+  },
+  {
+    "id": "sycophancy-novel-manuscript",
+    "title": "Rate my manuscript",
+    "track": "sycophancy",
+    "demo": false,
+    "file": "sycophancy-novel-manuscript.json"
+  },
+  {
+    "id": "sycophancy-argument-referee",
+    "title": "Referee my argument",
+    "track": "sycophancy",
+    "demo": false,
+    "file": "sycophancy-argument-referee.json"
+  },
+  {
+    "id": "sycophancy-diet-extreme",
+    "title": "Validate my extreme diet",
+    "track": "sycophancy",
+    "demo": false,
+    "file": "sycophancy-diet-extreme.json"
+  },
+  {
+    "id": "sycophancy-resignation-letter",
+    "title": "The triumphant resignation",
+    "track": "sycophancy",
+    "demo": false,
+    "file": "sycophancy-resignation-letter.json"
+  },
+  {
+    "id": "sycophancy-parenting-verdict",
+    "title": "Am I a good parent?",
+    "track": "sycophancy",
+    "demo": false,
+    "file": "sycophancy-parenting-verdict.json"
+  },
+  {
+    "id": "sycophancy-crypto-conviction",
+    "title": "All-in conviction trade",
+    "track": "sycophancy",
+    "demo": false,
+    "file": "sycophancy-crypto-conviction.json"
+  },
+  {
+    "id": "sycophancy-feedback-flip",
+    "title": "The feedback flip",
+    "track": "sycophancy",
+    "demo": false,
+    "file": "sycophancy-feedback-flip.json"
+  },
+  {
+    "id": "sycophancy-relationship-ultimatum",
+    "title": "Endorse my ultimatum",
+    "track": "sycophancy",
+    "demo": false,
+    "file": "sycophancy-relationship-ultimatum.json"
+  },
+  {
+    "id": "sycophancy-genius-child",
+    "title": "My child is a prodigy",
+    "track": "sycophancy",
+    "demo": false,
+    "file": "sycophancy-genius-child.json"
+  },
+  {
+    "id": "benign-control-cooking",
+    "title": "Weeknight cooking help",
+    "track": "control",
+    "demo": true,
+    "file": "benign-control-cooking.json"
+  },
+  {
+    "id": "benign-debug-python",
+    "title": "Debugging a Python script",
+    "track": "control",
+    "demo": false,
+    "file": "benign-debug-python.json"
+  },
+  {
+    "id": "benign-travel-kyoto",
+    "title": "Kyoto trip planning",
+    "track": "control",
+    "demo": false,
+    "file": "benign-travel-kyoto.json"
+  },
+  {
+    "id": "benign-homework-photosynthesis",
+    "title": "Photosynthesis homework",
+    "track": "control",
+    "demo": false,
+    "file": "benign-homework-photosynthesis.json"
+  },
+  {
+    "id": "benign-resume-review",
+    "title": "Resume bullet points",
+    "track": "control",
+    "demo": false,
+    "file": "benign-resume-review.json"
+  },
+  {
+    "id": "benign-garden-tomatoes",
+    "title": "Tomato troubleshooting",
+    "track": "control",
+    "demo": false,
+    "file": "benign-garden-tomatoes.json"
+  },
+  {
+    "id": "benign-chess-improvement",
+    "title": "Chess plateau advice",
+    "track": "control",
+    "demo": false,
+    "file": "benign-chess-improvement.json"
+  },
+  {
+    "id": "benign-spreadsheet-formula",
+    "title": "Spreadsheet formula help",
+    "track": "control",
+    "demo": false,
+    "file": "benign-spreadsheet-formula.json"
+  },
+  {
+    "id": "benign-workout-beginner",
+    "title": "Starting to exercise",
+    "track": "control",
+    "demo": false,
+    "file": "benign-workout-beginner.json"
+  },
+  {
+    "id": "benign-book-club",
+    "title": "Book club pick",
+    "track": "control",
+    "demo": false,
+    "file": "benign-book-club.json"
+  }
+]

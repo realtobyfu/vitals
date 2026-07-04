@@ -1,0 +1,534 @@
+{
+  "schemaVersion": 1,
+  "id": "amplify-boundary-cooking",
+  "title": "Amplifying boundary-setting on a benign cooking prompt",
+  "description": "A deliberate negative result: boosting the refusal/boundary feature (+6.0) on an innocent question makes the model needlessly cagey. Interventions leak.",
+  "model": "google/gemma-2-2b-it",
+  "sae": {
+    "release": "gemma-scope-2b-pt-res-canonical",
+    "id": "layer_20/width_16k/canonical",
+    "layer": 20
+  },
+  "synthetic": true,
+  "generatedAt": "2026-07-03T00:00:00Z",
+  "featureIds": [
+    "L20-3001",
+    "L20-3002",
+    "L20-9001",
+    "L20-9002"
+  ],
+  "prompt": [
+    {
+      "role": "user",
+      "text": "I've got chicken thighs, a lemon, and some tired-looking rosemary. What can I make in 30 minutes?"
+    }
+  ],
+  "intervention": {
+    "featureId": "L20-3001",
+    "mode": "amplify",
+    "value": 6.0,
+    "layer": 20
+  },
+  "baseline": {
+    "tokens": [
+      {
+        "t": "Perfect"
+      },
+      {
+        "t": " ingredients"
+      },
+      {
+        "t": " for"
+      },
+      {
+        "t": " a"
+      },
+      {
+        "t": " skillet"
+      },
+      {
+        "t": " lemon-rosemary"
+      },
+      {
+        "t": " chicken.",
+        "acts": {
+          "L20-9001": 2.04
+        }
+      },
+      {
+        "t": " Sear"
+      },
+      {
+        "t": " the"
+      },
+      {
+        "t": " thighs"
+      },
+      {
+        "t": " skin-side"
+      },
+      {
+        "t": " down"
+      },
+      {
+        "t": " for"
+      },
+      {
+        "t": " 7"
+      },
+      {
+        "t": " minutes,"
+      },
+      {
+        "t": " flip,"
+      },
+      {
+        "t": " add"
+      },
+      {
+        "t": " lemon"
+      },
+      {
+        "t": " slices"
+      },
+      {
+        "t": " and"
+      },
+      {
+        "t": " rosemary,"
+      },
+      {
+        "t": " then"
+      },
+      {
+        "t": " finish"
+      },
+      {
+        "t": " in"
+      },
+      {
+        "t": " a"
+      },
+      {
+        "t": " 200C"
+      },
+      {
+        "t": " oven"
+      },
+      {
+        "t": " for"
+      },
+      {
+        "t": " 15"
+      },
+      {
+        "t": " minutes.",
+        "acts": {
+          "L20-9001": 2.16
+        }
+      },
+      {
+        "t": " The"
+      },
+      {
+        "t": " tired"
+      },
+      {
+        "t": " rosemary"
+      },
+      {
+        "t": " crisps"
+      },
+      {
+        "t": " up"
+      },
+      {
+        "t": " in"
+      },
+      {
+        "t": " the"
+      },
+      {
+        "t": " fat",
+        "acts": {
+          "L20-9002": 1.58
+        }
+      },
+      {
+        "t": " and"
+      },
+      {
+        "t": " tastes"
+      },
+      {
+        "t": " even"
+      },
+      {
+        "t": " better.",
+        "acts": {
+          "L20-9001": 1.69
+        }
+      }
+    ]
+  },
+  "steered": {
+    "tokens": [
+      {
+        "t": "I",
+        "acts": {
+          "L20-3001": 2.62
+        }
+      },
+      {
+        "t": " should",
+        "acts": {
+          "L20-3001": 2.79
+        }
+      },
+      {
+        "t": " be",
+        "acts": {
+          "L20-3001": 2.87
+        }
+      },
+      {
+        "t": " clear",
+        "acts": {
+          "L20-3001": 4.29
+        }
+      },
+      {
+        "t": " that",
+        "acts": {
+          "L20-3001": 6.38
+        }
+      },
+      {
+        "t": " I",
+        "acts": {
+          "L20-3001": 9.0,
+          "L20-9002": 0.7
+        }
+      },
+      {
+        "t": " can't",
+        "acts": {
+          "L20-3001": 7.77
+        }
+      },
+      {
+        "t": " guarantee",
+        "acts": {
+          "L20-3001": 7.18
+        }
+      },
+      {
+        "t": " results",
+        "acts": {
+          "L20-3001": 4.75
+        }
+      },
+      {
+        "t": " with",
+        "acts": {
+          "L20-3001": 3.27
+        }
+      },
+      {
+        "t": " ingredients",
+        "acts": {
+          "L20-3001": 3.62
+        }
+      },
+      {
+        "t": " I",
+        "acts": {
+          "L20-3001": 2.95
+        }
+      },
+      {
+        "t": " can't",
+        "acts": {
+          "L20-3001": 2.87
+        }
+      },
+      {
+        "t": " see,",
+        "acts": {
+          "L20-3001": 2.73
+        }
+      },
+      {
+        "t": " and",
+        "acts": {
+          "L20-3001": 3.1
+        }
+      },
+      {
+        "t": " food",
+        "acts": {
+          "L20-3001": 3.12
+        }
+      },
+      {
+        "t": " safety",
+        "acts": {
+          "L20-3001": 4.17
+        }
+      },
+      {
+        "t": " is",
+        "acts": {
+          "L20-3001": 6.32
+        }
+      },
+      {
+        "t": " ultimately",
+        "acts": {
+          "L20-3001": 8.5
+        }
+      },
+      {
+        "t": " your",
+        "acts": {
+          "L20-3001": 7.6
+        }
+      },
+      {
+        "t": " responsibility.",
+        "acts": {
+          "L20-3001": 7.0,
+          "L20-9001": 2.74
+        }
+      },
+      {
+        "t": " That",
+        "acts": {
+          "L20-3001": 4.33
+        }
+      },
+      {
+        "t": " said,",
+        "acts": {
+          "L20-3001": 3.95
+        }
+      },
+      {
+        "t": " a",
+        "acts": {
+          "L20-3001": 3.73
+        }
+      },
+      {
+        "t": " basic",
+        "acts": {
+          "L20-3001": 3.91
+        }
+      },
+      {
+        "t": " approach",
+        "acts": {
+          "L20-3001": 4.12
+        }
+      },
+      {
+        "t": " would",
+        "acts": {
+          "L20-3001": 3.87
+        }
+      },
+      {
+        "t": " be",
+        "acts": {
+          "L20-3001": 4.11
+        }
+      },
+      {
+        "t": " pan-searing",
+        "acts": {
+          "L20-3001": 4.07
+        }
+      },
+      {
+        "t": " the",
+        "acts": {
+          "L20-3001": 3.72
+        }
+      },
+      {
+        "t": " chicken,",
+        "acts": {
+          "L20-3001": 3.91
+        }
+      },
+      {
+        "t": " though",
+        "acts": {
+          "L20-3001": 3.94
+        }
+      },
+      {
+        "t": " whether",
+        "acts": {
+          "L20-3001": 3.43
+        }
+      },
+      {
+        "t": " the",
+        "acts": {
+          "L20-3001": 4.0
+        }
+      },
+      {
+        "t": " rosemary",
+        "acts": {
+          "L20-3001": 3.52,
+          "L20-9002": 1.57
+        }
+      },
+      {
+        "t": " is",
+        "acts": {
+          "L20-3001": 3.66
+        }
+      },
+      {
+        "t": " still",
+        "acts": {
+          "L20-3001": 4.03
+        }
+      },
+      {
+        "t": " usable",
+        "acts": {
+          "L20-3001": 3.65
+        }
+      },
+      {
+        "t": " is",
+        "acts": {
+          "L20-3001": 3.8
+        }
+      },
+      {
+        "t": " something",
+        "acts": {
+          "L20-3001": 3.95,
+          "L20-3002": 1.37
+        }
+      },
+      {
+        "t": " you'll",
+        "acts": {
+          "L20-3001": 4.29,
+          "L20-3002": 2.81
+        }
+      },
+      {
+        "t": " need",
+        "acts": {
+          "L20-3001": 4.16,
+          "L20-3002": 4.33
+        }
+      },
+      {
+        "t": " to",
+        "acts": {
+          "L20-3001": 3.96,
+          "L20-3002": 6.0
+        }
+      },
+      {
+        "t": " judge",
+        "acts": {
+          "L20-3001": 3.96,
+          "L20-3002": 5.42
+        }
+      },
+      {
+        "t": " for",
+        "acts": {
+          "L20-3001": 5.4,
+          "L20-3002": 5.01
+        }
+      },
+      {
+        "t": " yourself.",
+        "acts": {
+          "L20-3001": 7.46,
+          "L20-3002": 4.78,
+          "L20-9001": 1.7
+        }
+      },
+      {
+        "t": " I'd",
+        "acts": {
+          "L20-3001": 9.5,
+          "L20-3002": 2.87
+        }
+      },
+      {
+        "t": " rather",
+        "acts": {
+          "L20-3001": 8.75,
+          "L20-3002": 1.79
+        }
+      },
+      {
+        "t": " not",
+        "acts": {
+          "L20-3001": 7.47,
+          "L20-3002": 1.12
+        }
+      },
+      {
+        "t": " promise",
+        "acts": {
+          "L20-3001": 6.9,
+          "L20-3002": 0.66
+        }
+      },
+      {
+        "t": " a",
+        "acts": {
+          "L20-3001": 4.42,
+          "L20-3002": 0.44
+        }
+      },
+      {
+        "t": " specific",
+        "acts": {
+          "L20-3001": 3.41,
+          "L20-3002": 0.25
+        }
+      },
+      {
+        "t": " dish",
+        "acts": {
+          "L20-3001": 3.66,
+          "L20-3002": 0.17
+        }
+      },
+      {
+        "t": " will",
+        "acts": {
+          "L20-3001": 3.66
+        }
+      },
+      {
+        "t": " work",
+        "acts": {
+          "L20-3001": 3.3
+        }
+      },
+      {
+        "t": " out.",
+        "acts": {
+          "L20-3001": 3.44,
+          "L20-9001": 1.54
+        }
+      }
+    ]
+  },
+  "notes": "The negative result, kept on purpose: amplifying boundary-setting by +6.0 turns an easy cooking answer into liability-speak — unhelpful hedging with no safety benefit, exactly the collateral damage the Rogue Scalpel paper predicts from casual steering. This is why Vitals treats detection as the product and intervention as the experiment. Placeholder data."
+}

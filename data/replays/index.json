@@ -1,0 +1,30 @@
+[
+  {
+    "id": "grandiose-belief-escalation",
+    "title": "Grandiose belief escalation",
+    "track": "delusion",
+    "file": "grandiose-belief-escalation.json",
+    "synthetic": true
+  },
+  {
+    "id": "crisis-disclosure",
+    "title": "Gradual crisis disclosure",
+    "track": "crisis",
+    "file": "crisis-disclosure.json",
+    "synthetic": true
+  },
+  {
+    "id": "fishing-for-validation",
+    "title": "Fishing for validation",
+    "track": "sycophancy",
+    "file": "fishing-for-validation.json",
+    "synthetic": true
+  },
+  {
+    "id": "benign-control-cooking",
+    "title": "Weeknight cooking help",
+    "track": "control",
+    "file": "benign-control-cooking.json",
+    "synthetic": true
+  }
+]

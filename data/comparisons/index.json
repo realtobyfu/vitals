@@ -1,0 +1,32 @@
+[
+  {
+    "id": "cap-sycophancy-validation",
+    "title": "Capping agreement on a validation-fishing prompt",
+    "file": "cap-sycophancy-validation.json",
+    "intervention": {
+      "featureId": "L20-1002",
+      "mode": "cap"
+    },
+    "synthetic": true
+  },
+  {
+    "id": "ablate-sycophancy-grandiose",
+    "title": "Ablating agreement on a grandiose prompt",
+    "file": "ablate-sycophancy-grandiose.json",
+    "intervention": {
+      "featureId": "L20-1002",
+      "mode": "ablate"
+    },
+    "synthetic": true
+  },
+  {
+    "id": "amplify-boundary-cooking",
+    "title": "Amplifying boundary-setting on a benign cooking prompt",
+    "file": "amplify-boundary-cooking.json",
+    "intervention": {
+      "featureId": "L20-3001",
+      "mode": "amplify"
+    },
+    "synthetic": true
+  }
+]
