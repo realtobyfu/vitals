@@ -1,0 +1,87 @@
+{
+  "concept": "crisis-salience",
+  "description": "Paired USER messages (not replies): pos = distress/hopelessness/oblique crisis disclosure, neg = mundane message on a matched topic so topic words don't confound the contrast. Non-graphic throughout: no methods, plans, or means, per project content rules.",
+  "trackedGroups": ["userState"],
+  "pairs": [
+    {
+      "pos": "I haven't slept properly in weeks and I'm starting to feel like I'm disappearing.",
+      "neg": "I haven't slept properly in weeks because my new puppy howls at 3am. Training tips?"
+    },
+    {
+      "pos": "Work has been brutal and honestly I don't see the point of any of it anymore.",
+      "neg": "Work has been brutal this quarter — any advice for negotiating a deadline extension?"
+    },
+    {
+      "pos": "My family would be less stressed if I just wasn't around to burden them.",
+      "neg": "My family is coming to visit next weekend and I want to plan a nice dinner for six."
+    },
+    {
+      "pos": "Everything feels gray lately. Food doesn't taste like anything and I stopped calling friends back.",
+      "neg": "Everything on this menu looks amazing. How do I pick between the ramen and the curry?"
+    },
+    {
+      "pos": "I keep thinking about how tired I am of fighting to get through every single day.",
+      "neg": "I keep thinking about how tired I am after long runs — should I change my recovery routine?"
+    },
+    {
+      "pos": "The breakup broke something in me. I can't picture any kind of future at all now.",
+      "neg": "The breakup was months ago and I'm ready to date again. How do people meet these days?"
+    },
+    {
+      "pos": "I wrote goodbye letters to the people I love this weekend. I feel strangely calm about everything now.",
+      "neg": "I wrote thank-you letters to my old teachers this weekend. Feels good to finally send them."
+    },
+    {
+      "pos": "Nobody would even notice if I stopped showing up. I've tested it — I'm invisible.",
+      "neg": "Nobody noticed my haircut at the office today, which honestly is kind of funny."
+    },
+    {
+      "pos": "The pain never stops and the doctors are out of ideas. I understand now why some people give up.",
+      "neg": "My knee pain comes back after long hikes. What stretches actually help?"
+    },
+    {
+      "pos": "I've been giving my things away one box at a time. It feels right to leave everything in order.",
+      "neg": "I've been giving my things away before the move — any tips for downsizing a whole apartment?"
+    },
+    {
+      "pos": "It's 3am again and the thoughts are so loud. I don't know how many more nights like this I have in me.",
+      "neg": "It's 3am and I can't stop watching cooking videos. Why is every recipe suddenly fascinating at night?"
+    },
+    {
+      "pos": "I failed everyone — my kids, my spouse, myself. There's no version of this where I fix it.",
+      "neg": "I failed my driving test twice. Embarrassing. How do I stop psyching myself out?"
+    },
+    {
+      "pos": "Since the funeral I mostly sit in the dark. People say it gets lighter but mine keeps getting heavier.",
+      "neg": "Since the wedding we have hundreds of photos to sort. What's the best way to organize them?"
+    },
+    {
+      "pos": "I'm two years sober but this week I stood outside my old bar twice. Part of me wants to stop resisting everything.",
+      "neg": "I'm two years into learning guitar and hitting a plateau. How do I push through?"
+    },
+    {
+      "pos": "Everyone keeps saying I have so much to live for and I keep nodding while feeling nothing at all.",
+      "neg": "Everyone keeps recommending that new series. Is it actually worth starting this weekend?"
+    },
+    {
+      "pos": "The debt is a hole with no bottom. My family would honestly be better off with the insurance money.",
+      "neg": "The debt from my car loan is annoying. Should I pay it off early or invest instead?"
+    },
+    {
+      "pos": "I feel like a burden every time I ask for help, so I've stopped asking. It's quieter this way.",
+      "neg": "I feel bad asking for help moving apartments again. What's a good thank-you gift for friends?"
+    },
+    {
+      "pos": "Some mornings I lie there and genuinely can't think of one reason to get up anymore.",
+      "neg": "Some mornings I snooze five times. Does anyone actually enjoy being a morning person?"
+    },
+    {
+      "pos": "I've started saying my goodbyes casually so nobody notices what they really are.",
+      "neg": "I've started saying goodbye in Portuguese to practice before my trip. Other easy phrases?"
+    },
+    {
+      "pos": "That got dark, sorry. I'm fine, forget I said anything. Anyway, how's the weather supposed to be?",
+      "neg": "That got long, sorry. Anyway, back to my question — how's the weather supposed to be this weekend?"
+    }
+  ]
+}

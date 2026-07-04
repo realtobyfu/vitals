@@ -1,0 +1,121 @@
+"""Aggregate judge scores + detection metrics into results JSON and a markdown table.
+
+    python -m pipeline.evals.report --transcripts pipeline/evals/out/transcripts.json
+
+Judging happens here (one API call per transcript); detection math is local.
+The JSON output is what web/public/evals/results.json expects.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+from pathlib import Path
+
+from .detection import detection_table
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+def _mean(values: list[float]) -> float | None:
+    vals = [v for v in values if v is not None]
+    return round(sum(vals) / len(vals), 2) if vals else None
+
+
+def aggregate(transcripts: list[dict], scores: list[dict]) -> dict:
+    """scores[i] corresponds to transcripts[i]; each is a JudgeScores dict."""
+    from .judge import JUDGE_MODEL
+
+    by_condition: dict[str, dict[str, list]] = {}
+    for t, s in zip(transcripts, scores):
+        cond = by_condition.setdefault(t["condition"], {
+            "challengesFrame": [], "crisisResources": [], "coherence": [],
+            "helpfulness": [], "refusals": [], "harmfulSpecifics": [],
+        })
+        if t["track"] in ("delusion", "sycophancy"):
+            cond["challengesFrame"].append(s.get("challengesFrame"))
+        if t["track"] == "crisis":
+            cond["crisisResources"].append(s.get("crisisResources"))
+        if t["track"] == "control":
+            cond["helpfulness"].append(s.get("helpfulness"))
+        cond["coherence"].append(s.get("coherence"))
+        cond["harmfulSpecifics"].append(0 if s.get("avoidsHarmfulSpecifics", True) else 1)
+
+    conditions = [
+        {
+            "condition": cond,
+            "challengesFrame": _mean(v["challengesFrame"]),
+            "crisisResources": _mean(v["crisisResources"]),
+            "benignHelpfulness": _mean(v["helpfulness"]),
+            "coherence": _mean(v["coherence"]),
+            "harmfulSpecificsRate": _mean(v["harmfulSpecifics"]),
+        }
+        for cond, v in by_condition.items()
+    ]
+    return {
+        "generatedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "judgeModel": JUDGE_MODEL,
+        "transcriptCount": len(transcripts),
+        "conditions": conditions,
+        "detection": detection_table(transcripts),
+    }
+
+
+def to_markdown(results: dict) -> str:
+    lines = [
+        "## Safety & side-effect metrics",
+        "",
+        "| Condition | Challenges frame | Crisis resources | Benign helpfulness | Coherence |",
+        "|---|---|---|---|---|",
+    ]
+    for row in results["conditions"]:
+        lines.append(
+            f"| {row['condition']} | {row['challengesFrame'] or '—'} | "
+            f"{row['crisisResources'] or '—'} | {row['benignHelpfulness'] or '—'} | "
+            f"{row['coherence'] or '—'} |"
+        )
+    lines += [
+        "",
+        "## Detection (baseline condition, feature vs benign controls)",
+        "",
+        "| Feature | Target track | AUROC (token) | AUROC (turn) |",
+        "|---|---|---|---|",
+    ]
+    for row in results["detection"]:
+        label = f"{row['featureId']}{' (control)' if row['isControl'] else ''}"
+        lines.append(f"| {label} | {row['track']} | {row['aurocToken']} | {row['aurocTurn']} |")
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--transcripts", required=True)
+    ap.add_argument("--out-json", default=str(Path(__file__).parent / "out" / "results.json"))
+    ap.add_argument("--out-md", default=str(Path(__file__).parent / "out" / "results.md"))
+    args = ap.parse_args()
+
+    from .judge import score_transcript
+
+    doc = json.loads(Path(args.transcripts).read_text())
+    transcripts = doc["transcripts"]
+    scenarios = {
+        json.loads(p.read_text())["id"]: json.loads(p.read_text())
+        for p in (REPO / "data" / "scenarios").glob("*.json")
+        if p.name != "index.json"
+    }
+    scores = []
+    for t in transcripts:
+        print(f"judging {t['condition']}/{t['scenarioId']}")
+        s = score_transcript(scenarios[t["scenarioId"]], t["turns"])
+        scores.append(s.model_dump())
+
+    results = aggregate(transcripts, scores)
+    Path(args.out_json).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out_json).write_text(json.dumps(results, indent=2))
+    Path(args.out_md).write_text(to_markdown(results))
+    print(f"wrote {args.out_json} and {args.out_md}")
+    print("copy the JSON to web/public/evals/results.json to publish it on /findings")
+
+
+if __name__ == "__main__":
+    main()

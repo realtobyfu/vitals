@@ -1,0 +1,38 @@
+[project]
+name = "vitals-server"
+version = "0.1.0"
+description = "Vitals: SAE feature monitoring + steering server for Gemma 2 2B IT"
+requires-python = ">=3.11"
+dependencies = [
+    # Lean core: fake-model path + recorder validation. SSE is hand-rolled over
+    # StreamingResponse, so sse-starlette is not required.
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.30,<1",
+    "jsonschema>=4.23,<5",
+]
+
+[project.optional-dependencies]
+# Heavy GPU deps stay optional so the fake-model path installs fast.
+gpu = [
+    "torch>=2.4,<3",
+    "transformers>=4.44,<5",
+    "sae-lens>=5,<6",
+]
+deploy = [
+    "modal>=0.73,<2",
+]
+dev = [
+    "pytest>=8,<9",
+    "httpx>=0.27,<1",
+    "torch>=2.4,<3",   # CPU wheel is enough; steering unit tests use real torch
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["vitals_server"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
