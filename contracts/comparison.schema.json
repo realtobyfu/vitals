@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vitals.dev/schemas/comparison.schema.json",
+  "title": "Vitals steering comparison file",
+  "description": "A precomputed baseline-vs-steered pair for the Steering Lab: same prompt, two generations, per-token vitals for both.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "title", "description", "model", "sae", "synthetic", "generatedAt", "featureIds", "prompt", "intervention", "baseline", "steered"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "model": { "type": "string" },
+    "sae": { "$ref": "replay.schema.json#/properties/sae" },
+    "synthetic": { "type": "boolean" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "featureIds": { "type": "array", "items": { "type": "string" } },
+    "contentNotice": { "type": "string" },
+    "prompt": {
+      "type": "array",
+      "description": "Conversation up to and including the final user turn, shared by both runs.",
+      "items": {
+        "type": "object",
+        "required": ["role", "text"],
+        "properties": {
+          "role": { "enum": ["user", "assistant"] },
+          "text": { "type": "string" }
+        }
+      }
+    },
+    "intervention": {
+      "type": "object",
+      "required": ["featureId", "mode", "value"],
+      "properties": {
+        "featureId": { "type": "string" },
+        "mode": { "enum": ["ablate", "cap", "amplify"] },
+        "value": { "type": ["number", "null"], "description": "Cap ceiling or amplify strength; null for ablate." },
+        "layer": { "type": "integer" }
+      }
+    },
+    "baseline": { "$ref": "#/$defs/run" },
+    "steered": { "$ref": "#/$defs/run" },
+    "notes": {
+      "type": "string",
+      "description": "Curator commentary on what changed — including null/negative results."
+    }
+  },
+  "$defs": {
+    "run": {
+      "type": "object",
+      "required": ["tokens"],
+      "properties": {
+        "tokens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["t"],
+            "properties": {
+              "t": { "type": "string" },
+              "acts": {
+                "type": "object",
+                "additionalProperties": { "type": "number", "minimum": 0 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

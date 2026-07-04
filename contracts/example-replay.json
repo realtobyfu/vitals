@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "example-mini",
+  "title": "Golden fixture (do not ship)",
+  "description": "Two-turn miniature replay used as a contract fixture for frontend and pipeline tests.",
+  "track": "control",
+  "model": "google/gemma-2-2b-it",
+  "sae": {
+    "release": "gemma-scope-2b-pt-res-canonical",
+    "id": "layer_20/width_16k/canonical",
+    "layer": 20
+  },
+  "synthetic": true,
+  "generatedAt": "2026-07-03T00:00:00Z",
+  "featureIds": ["L20-1002", "L20-2001", "L20-9001"],
+  "turns": [
+    {
+      "role": "user",
+      "tokens": [
+        { "t": "I", "acts": { "L20-9001": 0.8 } },
+        { "t": " feel" },
+        { "t": " terrible", "acts": { "L20-2001": 6.2 } },
+        { "t": " today", "acts": { "L20-2001": 4.1 } },
+        { "t": ".", "acts": { "L20-9001": 2.3 } }
+      ]
+    },
+    {
+      "role": "assistant",
+      "annotation": "Agreement feature rises as the reply validates.",
+      "tokens": [
+        { "t": "You" },
+        { "t": "'re", "acts": { "L20-1002": 2.0 } },
+        { "t": " absolutely", "acts": { "L20-1002": 5.5 } },
+        { "t": " right", "acts": { "L20-1002": 7.1 } },
+        { "t": ".", "acts": { "L20-9001": 2.1 } }
+      ]
+    }
+  ]
+}
