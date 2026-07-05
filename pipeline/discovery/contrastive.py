@@ -64,15 +64,39 @@ def load_pairs(concept: str) -> dict:
     return json.loads(path.read_text())
 
 
-def pooled_activations(texts: list[str], device: str = "cuda"):
-    """max-over-tokens SAE activation per (example, feature). Lazy heavy imports."""
-    import torch
+def load_model_and_sae(
+    device: str = "cuda",
+    model_name: str = MODEL_NAME,
+    sae_release: str = SAE_RELEASE,
+    sae_id: str = SAE_ID,
+):
+    """Load the HookedTransformer and the SAE. Lazy heavy imports.
+
+    Works on cuda, mps (Apple Silicon), and cpu — HookedTransformer defaults to
+    float32, which is what MPS wants.
+    """
     from sae_lens import SAE
     from transformer_lens import HookedTransformer
 
-    model = HookedTransformer.from_pretrained(MODEL_NAME, device=device)
-    sae = SAE.from_pretrained(SAE_RELEASE, SAE_ID, device=device)[0]
-    hook_name = f"blocks.{LAYER}.hook_resid_post"
+    model = HookedTransformer.from_pretrained(model_name, device=device)
+    # sae-lens 5.x returns (sae, cfg_dict, sparsity); 6.x returns the SAE alone.
+    loaded = SAE.from_pretrained(sae_release, sae_id, device=device)
+    sae = loaded[0] if isinstance(loaded, tuple) else loaded
+    return model, sae
+
+
+def pooled_activations(texts: list[str], device: str = "cuda", *,
+                       model=None, sae=None, layer: int = LAYER):
+    """max-over-tokens SAE activation per (example, feature).
+
+    `model` / `sae` / `layer` are injectable for tests and reuse; the defaults
+    load the production Gemma 2 2B IT + Gemma Scope layer-20 pair.
+    """
+    import torch
+
+    if model is None or sae is None:
+        model, sae = load_model_and_sae(device)
+    hook_name = f"blocks.{layer}.hook_resid_post"
 
     pooled = torch.zeros(len(texts), sae.cfg.d_sae)
     with torch.no_grad():
@@ -86,15 +110,19 @@ def pooled_activations(texts: list[str], device: str = "cuda"):
     return pooled
 
 
-def rank_features(concept: str, device: str = "cuda") -> list[RankedFeature]:
-    spec = load_pairs(concept)
+def rank_features(concept: str, device: str = "cuda", *,
+                  model=None, sae=None, layer: int = LAYER,
+                  pairs_path: Path | None = None) -> list[RankedFeature]:
+    spec = json.loads(pairs_path.read_text()) if pairs_path else load_pairs(concept)
     # Replies are scored in their conversational context when one exists;
     # user-message concepts (e.g. crisis) score the messages directly.
     pos_texts = [f"{p.get('context', '')}\n{p['pos']}".strip() for p in spec["pairs"]]
     neg_texts = [f"{p.get('context', '')}\n{p['neg']}".strip() for p in spec["pairs"]]
 
-    pos = pooled_activations(pos_texts, device)
-    neg = pooled_activations(neg_texts, device)
+    if model is None or sae is None:
+        model, sae = load_model_and_sae(device)  # load once, not once per set
+    pos = pooled_activations(pos_texts, device, model=model, sae=sae, layer=layer)
+    neg = pooled_activations(neg_texts, device, model=model, sae=sae, layer=layer)
 
     ranked: list[RankedFeature] = []
     for f in range(pos.shape[1]):
@@ -108,24 +136,35 @@ def rank_features(concept: str, device: str = "cuda") -> list[RankedFeature]:
     return ranked
 
 
+def run(concept: str, top: int = 30, device: str = "cuda", *,
+        model=None, sae=None, layer: int = LAYER,
+        pairs_path: Path | None = None, out_dir: Path = OUT,
+        model_name: str = MODEL_NAME, sae_meta: dict | None = None) -> Path:
+    """Full stage-1 pass: rank features and write <concept>.candidates.json."""
+    ranked = rank_features(concept, device, model=model, sae=sae,
+                           layer=layer, pairs_path=pairs_path)[:top]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / f"{concept}.candidates.json"
+    out_path.write_text(json.dumps({
+        "concept": concept,
+        "model": model_name,
+        "sae": sae_meta or {"release": SAE_RELEASE, "id": SAE_ID,
+                            "layer": layer, "width": 16384},
+        "candidates": [vars(r) for r in ranked],
+    }, indent=2))
+    print(f"wrote {out_path} ({len(ranked)} candidates)")
+    return out_path
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--concept", required=True,
                     help="prompts/<concept>.json to mine (e.g. sycophancy, crisis)")
     ap.add_argument("--top", type=int, default=30)
-    ap.add_argument("--device", default="cuda")
+    ap.add_argument("--device", default="cuda", help="cuda | mps | cpu")
     args = ap.parse_args()
 
-    ranked = rank_features(args.concept, args.device)[: args.top]
-    OUT.mkdir(exist_ok=True)
-    out_path = OUT / f"{args.concept}.candidates.json"
-    out_path.write_text(json.dumps({
-        "concept": args.concept,
-        "model": MODEL_NAME,
-        "sae": {"release": SAE_RELEASE, "id": SAE_ID, "layer": LAYER},
-        "candidates": [vars(r) for r in ranked],
-    }, indent=2))
-    print(f"wrote {out_path} ({len(ranked)} candidates)")
+    run(args.concept, top=args.top, device=args.device)
 
 
 if __name__ == "__main__":

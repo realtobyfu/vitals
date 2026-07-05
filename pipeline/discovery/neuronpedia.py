@@ -53,16 +53,26 @@ def fetch_feature(index: int, retries: int = 4) -> dict | None:
 
 
 def summarize(feature: dict) -> dict:
-    """Trim the API payload to what the review sheet needs."""
+    """Trim the API payload to what the review sheet needs.
+
+    Verified against the live API (2026-07): `explanations` is a list of
+    {description, explanationModelName, typeName, ...}; `activations` is sorted
+    by maxValue descending, each with aligned `tokens`/`values` lists plus a
+    `maxValueTokenIndex`; `maxActApprox` is a top-level float; `index` is a
+    STRING. Tokens are sentencepiece pieces using "▁" for spaces.
+    """
     explanations = [e.get("description", "") for e in feature.get("explanations", [])]
     top_examples = []
     for act in (feature.get("activations") or [])[:5]:
         tokens = act.get("tokens") or []
         values = act.get("values") or []
-        if tokens and values:
-            peak = max(range(len(values)), key=lambda i: values[i])
+        if tokens and values and len(tokens) == len(values):
+            peak = act.get("maxValueTokenIndex")
+            if not isinstance(peak, int) or not 0 <= peak < len(values):
+                peak = max(range(len(values)), key=lambda i: values[i])
             lo, hi = max(0, peak - 8), min(len(tokens), peak + 9)
-            top_examples.append("".join(tokens[lo:hi]).strip())
+            snippet = "".join(tokens[lo:hi]).replace("▁", " ").strip()
+            top_examples.append(snippet)
     return {
         "explanations": explanations,
         "topExamples": top_examples,
@@ -95,7 +105,14 @@ def main() -> None:
         time.sleep(args.sleep)
 
     out_path = OUT / f"{args.concept}.review.json"
-    out_path.write_text(json.dumps({"concept": args.concept, "rows": rows}, indent=2))
+    out_path.write_text(json.dumps({
+        "concept": args.concept,
+        # carried through so stage 3 can steer candidates without re-deriving
+        # which model/SAE they came from:
+        "model": doc.get("model"),
+        "sae": doc.get("sae"),
+        "rows": rows,
+    }, indent=2))
     print(f"wrote {out_path} — review it by hand, then run causal_check on the KEEPs")
 
 

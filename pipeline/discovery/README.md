@@ -58,8 +58,23 @@ range), `validated` flips to true, and `pipeline/synthetic` data is regenerated
 or replaced by real recordings. Document failed concept searches in the
 Findings page — negative interpretability results are respectable.
 
-## Running on Modal
+## Running on Modal (or local Apple Silicon)
 
-The stages import heavy deps lazily; wrap any of them with `modal run` using
-the image from `server/modal_app.py` (it already bakes torch + sae-lens +
-transformer-lens and caches weights in a volume).
+`modal_run.py` wraps stages 1 and 3 on an L4, sharing the weights volume with
+the inference server:
+
+```bash
+modal run pipeline/discovery/modal_run.py --concept sycophancy
+modal run pipeline/discovery/modal_run.py --stage causal --concept sycophancy \
+    --review pipeline/discovery/out/sycophancy.review.json
+```
+
+Both GPU stages also run locally on Apple Silicon with `--device mps`. See
+`RUNBOOK.md` for the full credential setup (HF license, Modal secrets,
+`ANTHROPIC_API_KEY`), expected runtimes/costs, and the artifact flow into
+`contracts/features.json`. `tests/` smoke-tests the stage-1 path on CPU with a
+tiny non-gated model — no credentials needed:
+
+```bash
+pytest pipeline/discovery/tests/
+```

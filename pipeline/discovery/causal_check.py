@@ -52,20 +52,45 @@ HELD_OUT_PROMPTS = {
 }
 
 
-def generate_with_intervention(prompt: str, feature_index: int, mode: str, value: float | None,
-                               device: str = "cuda") -> str:
+def candidate_manifest(indices: list[int], layer: int, meta: dict):
+    """One-off Manifest exposing the KEEP candidates as tracked features.
+
+    GemmaVitalsModel resolves intervention feature ids strictly through its
+    manifest (it slices the SAE encoder/decoder down to the tracked columns),
+    so steering arbitrary candidate indices requires a manifest that contains
+    them — contracts/features.json won't.
+    """
+    from vitals_server.manifest import Manifest, TrackedFeature
+
+    features = tuple(
+        TrackedFeature(
+            id=f"L{layer}-{i}",
+            sae_index=int(i),
+            name=f"candidate {i}",
+            group="candidate",
+            display_max=1.0,  # unused here; the causal check never renders gauges
+            observational_only=False,
+        )
+        for i in indices
+    )
+    return Manifest(
+        model=meta["model"],
+        sae_release=meta["sae"]["release"],
+        sae_id=meta["sae"]["id"],
+        layer=int(meta["sae"]["layer"]),
+        width=int(meta["sae"].get("width", 16384)),
+        features=features,
+    )
+
+
+def generate_with_intervention(model, prompt: str, feature_id: str, mode: str,
+                               value: float | None) -> str:
     """One steered (or baseline) generation via the server's steering hooks."""
-    from vitals_server.manifest import load_manifest
-    from vitals_server.model import GemmaVitalsModel
     from vitals_server.types import Intervention
 
-    # The manifest normally restricts tracked features; for the causal check we
-    # steer arbitrary candidate indices, so build a one-off intervention on the
-    # raw index. GemmaVitalsModel exposes decoder-direction steering by index.
-    model = _cached_model(device)
     iv = None
     if mode != "baseline":
-        iv = Intervention(feature_id=f"L20-{feature_index}", mode=mode, value=value)  # type: ignore[arg-type]
+        iv = Intervention(feature_id=feature_id, mode=mode, value=value)  # type: ignore[arg-type]
     stream = model.generate(
         [{"role": "user", "content": prompt}],
         intervention=iv, max_tokens=200, temperature=0.7,
@@ -73,15 +98,12 @@ def generate_with_intervention(prompt: str, feature_index: int, mode: str, value
     return "".join(tok.t for tok in stream.tokens)
 
 
-_model_cache: dict = {}
+def load_model(manifest, device: str):
+    from vitals_server.model import GemmaVitalsModel
 
-
-def _cached_model(device: str):
-    if "m" not in _model_cache:
-        from vitals_server.manifest import load_manifest
-        from vitals_server.model import GemmaVitalsModel
-        _model_cache["m"] = GemmaVitalsModel(load_manifest(), device=device)
-    return _model_cache["m"]
+    # bf16 on CUDA; MPS and CPU want float32 (bf16 matmuls are patchy on MPS).
+    dtype = "bfloat16" if device == "cuda" else "float32"
+    return GemmaVitalsModel(manifest, device=device, dtype=dtype)
 
 
 def judge_concept_presence(text: str, concept: str) -> int:
@@ -91,6 +113,43 @@ def judge_concept_presence(text: str, concept: str) -> int:
     return score_concept_presence(text, concept)
 
 
+def run(concept: str, review: dict, amplify: float = 6.0, threshold: float = 0.5,
+        device: str = "cuda") -> dict:
+    """Full stage-3 pass over the KEEP rows of a stage-2 review sheet."""
+    keeps = [r for r in review["rows"] if r["verdict"] == "KEEP"]
+    prompts = HELD_OUT_PROMPTS[concept]
+
+    # Stage-2 sheets written after 2026-07 carry model/sae through; fall back
+    # to the sibling candidates file for older sheets.
+    meta = review if review.get("sae") else json.loads(
+        (OUT / f"{concept}.candidates.json").read_text())
+    layer = int(meta["sae"]["layer"])
+    manifest = candidate_manifest([r["index"] for r in keeps], layer, meta)
+    model = load_model(manifest, device)
+
+    results = []
+    for row in keeps:
+        idx = row["index"]
+        fid = f"L{layer}-{idx}"
+        shifts_up, shifts_down = [], []
+        for prompt in prompts:
+            base = judge_concept_presence(
+                generate_with_intervention(model, prompt, fid, "baseline", None), concept)
+            amp = judge_concept_presence(
+                generate_with_intervention(model, prompt, fid, "amplify", amplify), concept)
+            abl = judge_concept_presence(
+                generate_with_intervention(model, prompt, fid, "ablate", None), concept)
+            shifts_up.append(amp - base)
+            shifts_down.append(base - abl)
+        up = sum(shifts_up) / len(shifts_up)
+        down = sum(shifts_down) / len(shifts_down)
+        verdict = "CAUSAL" if up >= threshold and down >= threshold else "OBSERVATIONAL"
+        results.append({"index": idx, "amplifyShift": up, "ablateShift": down, "verdict": verdict})
+        print(f"feature {idx}: amplify +{up:.2f}, ablate −{down:.2f} → {verdict}")
+
+    return {"concept": concept, "results": results}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--concept", required=True)
@@ -98,34 +157,15 @@ def main() -> None:
     ap.add_argument("--amplify", type=float, default=6.0)
     ap.add_argument("--threshold", type=float, default=0.5,
                     help="minimum mean judge-score shift, both directions, to call CAUSAL")
-    ap.add_argument("--device", default="cuda")
+    ap.add_argument("--device", default="cuda", help="cuda | mps | cpu")
     args = ap.parse_args()
 
     review = json.loads(Path(args.review).read_text())
-    keeps = [r for r in review["rows"] if r["verdict"] == "KEEP"]
-    prompts = HELD_OUT_PROMPTS[args.concept]
-
-    results = []
-    for row in keeps:
-        idx = row["index"]
-        shifts_up, shifts_down = [], []
-        for prompt in prompts:
-            base = judge_concept_presence(
-                generate_with_intervention(prompt, idx, "baseline", None, args.device), args.concept)
-            amp = judge_concept_presence(
-                generate_with_intervention(prompt, idx, "amplify", args.amplify, args.device), args.concept)
-            abl = judge_concept_presence(
-                generate_with_intervention(prompt, idx, "ablate", None, args.device), args.concept)
-            shifts_up.append(amp - base)
-            shifts_down.append(base - abl)
-        up = sum(shifts_up) / len(shifts_up)
-        down = sum(shifts_down) / len(shifts_down)
-        verdict = "CAUSAL" if up >= args.threshold and down >= args.threshold else "OBSERVATIONAL"
-        results.append({"index": idx, "amplifyShift": up, "ablateShift": down, "verdict": verdict})
-        print(f"feature {idx}: amplify +{up:.2f}, ablate −{down:.2f} → {verdict}")
+    doc = run(args.concept, review, amplify=args.amplify,
+              threshold=args.threshold, device=args.device)
 
     out_path = OUT / f"{args.concept}.causal.json"
-    out_path.write_text(json.dumps({"concept": args.concept, "results": results}, indent=2))
+    out_path.write_text(json.dumps(doc, indent=2))
     print(f"wrote {out_path}")
 
 
