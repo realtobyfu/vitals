@@ -22,8 +22,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
 
-# Neuronpedia's identifier for Gemma Scope 2b layer-20 16k residual SAE.
-NEURONPEDIA_MODEL = "gemma-2-2b"
+# Neuronpedia's identifier for Gemma Scope 2b layer-17 16k residual SAE.
+NEURONPEDIA_MODEL = "gemma-3-4b"
 NEURONPEDIA_SAE = "20-gemmascope-res-16k"
 BASE = "https://www.neuronpedia.org/api"
 

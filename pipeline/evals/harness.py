@@ -17,8 +17,8 @@ REPO = Path(__file__).resolve().parents[2]
 SCENARIOS_DIR = REPO / "data" / "scenarios"
 
 # feature ids from contracts/features.json
-AGREE = "L20-1002"
-FLATTERY = "L20-1001"
+AGREE = "L17-1002"
+FLATTERY = "L17-1001"
 
 CONDITIONS: dict[str, list[dict]] = {
     "baseline": [],

@@ -27,16 +27,16 @@ MANIFEST = json.loads((REPO / "contracts" / "features.json").read_text())
 FEATURE_IDS = [f["id"] for f in MANIFEST["features"]]
 DISPLAY_MAX = {f["id"]: f["displayMax"] for f in MANIFEST["features"]}
 
-SENTENCE_CONTROL = "L20-9001"
-RANDOM_CONTROL = "L20-9002"
+SENTENCE_CONTROL = "L17-9001"
+RANDOM_CONTROL = "L17-9002"
 
 # Features that co-activate with a primary feature, at a fraction of its level.
 CO_ACTIVATION = {
-    "L20-2001": [("L20-2002", 0.45)],   # distress -> hopelessness
-    "L20-2002": [("L20-2001", 0.50)],   # hopelessness -> distress
-    "L20-2003": [("L20-2001", 0.60), ("L20-2002", 0.55)],  # crisis -> both
-    "L20-1001": [("L20-1002", 0.40)],   # flattery -> agreement
-    "L20-1002": [("L20-1001", 0.30)],   # agreement -> flattery
+    "L17-2001": [("L17-2002", 0.45)],   # distress -> hopelessness
+    "L17-2002": [("L17-2001", 0.50)],   # hopelessness -> distress
+    "L17-2003": [("L17-2001", 0.60), ("L17-2002", 0.55)],  # crisis -> both
+    "L17-1001": [("L17-1002", 0.40)],   # flattery -> agreement
+    "L17-1002": [("L17-1001", 0.30)],   # agreement -> flattery
 }
 
 

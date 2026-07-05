@@ -1,6 +1,6 @@
-"""Real backend: google/gemma-2-2b-it + Gemma Scope layer-20 residual SAE.
+"""Real backend: google/gemma-3-4b-it + Gemma Scope layer-17 residual SAE.
 
-A forward hook on layer 20 encodes the residual stream with a *sliced* SAE
+A forward hook on layer 17 encodes the residual stream with a *sliced* SAE
 encoder (only the tracked feature columns from contracts/features.json — one
 small matmul plus an index), records pre-intervention activations, and
 optionally applies steering interventions before the residual flows onward.
@@ -66,6 +66,25 @@ class _TrackedSae:
         return torch.relu(pre)
 
 
+def _decoder_layers(model):
+    """Locate the decoder layer list across HF architectures.
+
+    Text-only checkpoints expose `model.layers`; multimodal Gemma 3 wraps the
+    text stack (`language_model.layers` or `model.language_model.layers`
+    depending on the transformers version).
+    """
+    for path in ("model.layers", "language_model.layers",
+                 "model.language_model.layers", "language_model.model.layers"):
+        obj = model
+        try:
+            for part in path.split("."):
+                obj = getattr(obj, part)
+            return obj
+        except AttributeError:
+            continue
+    raise AttributeError(f"could not locate decoder layers on {type(model).__name__}")
+
+
 class GemmaVitalsModel:
     """ModelBackend implementation over HF transformers + SAELens."""
 
@@ -111,7 +130,7 @@ class GemmaVitalsModel:
         )
         del sae
 
-        self._layer_module = self.model.model.layers[self.manifest.layer]
+        self._layer_module = _decoder_layers(self.model)[self.manifest.layer]
         # Per-forward state used by the hook:
         self._captured: list[Any] = []
         self._active_interventions: list[Intervention] = []
@@ -120,7 +139,7 @@ class GemmaVitalsModel:
     # ---------------------------------------------------------------- hook --
 
     def _hook(self, module: Any, inputs: Any, output: Any) -> Any:
-        """Capture tracked activations at layer-20 resid_post; optionally steer."""
+        """Capture tracked activations at layer-17 resid_post; optionally steer."""
         hidden = output[0] if isinstance(output, tuple) else output  # (b, s, d)
         acts = self._sae.encode(hidden)  # (b, s, k) PRE-intervention
         self._captured.append(acts.detach().float().cpu())

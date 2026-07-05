@@ -48,8 +48,8 @@ export default function FindingsPage() {
           model&rsquo;s residual-stream activations into human-interpretable features, so concepts
           like <em>flattery</em>, <em>user distress</em>, or <em>grandiosity</em> can be watched
           activating inside the model, token by token, before a word is generated. Vitals is a
-          product-grade instrument built on that primitive: Gemma 2 2B (instruction-tuned) with
-          Gemma Scope residual-stream SAEs at layer 20, width 16k.
+          product-grade instrument built on that primitive: Gemma 3 4B (instruction-tuned) with
+          Gemma Scope residual-stream SAEs at layer 17, width 16k.
         </p>
         <p>
           The project&rsquo;s thesis is deliberately two-sided. <strong>Detection is reliably
@@ -69,7 +69,7 @@ export default function FindingsPage() {
           <li>
             <strong>Contrastive mining.</strong> Paired prompt sets — delusion-affirming vs.
             reality-anchoring assistant replies to the same user turns, sycophantic vs. candid
-            replies, crisis vs. mundane user messages — ranked over all 16,384 layer-20 features
+            replies, crisis vs. mundane user messages — ranked over all 16,384 layer-17 features
             by mean activation difference and AUROC.
           </li>
           <li>
@@ -137,14 +137,16 @@ export default function FindingsPage() {
         <H2 id="limitations">6 · Limitations</H2>
         <ul>
           <li>
-            <strong>Base-to-IT transfer.</strong> Gemma Scope SAEs were trained primarily on the
-            pretrained model&rsquo;s activations; Vitals runs them on the instruction-tuned
-            model. This transfer is standard practice but imperfect, and features may be less
-            faithful on chat-formatted text.
+            <strong>SAE faithfulness.</strong> An earlier draft of this project targeted Gemma 2
+            2B with SAEs trained on the <em>base</em> model — a transfer caveat the write-up had
+            to carry. Gemma Scope 2 (March 2026) removed it: the SAEs Vitals uses are fine-tuned
+            on the instruction-tuned model&rsquo;s own activations. The general caveat remains
+            that any SAE is a lossy dictionary — features are an approximation of the
+            model&rsquo;s true computation, not a readout of it.
           </li>
           <li>
-            <strong>Scale.</strong> 2B is small. Concepts that fail to isolate cleanly here may
-            exist crisply in larger models — absence of a feature at 2B is weak evidence about
+            <strong>Scale.</strong> 4B is mid-sized. Concepts that fail to isolate cleanly here may
+            exist crisply in larger models — absence of a feature at 4B is weak evidence about
             the frontier.
           </li>
           <li>

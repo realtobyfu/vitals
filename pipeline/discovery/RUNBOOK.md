@@ -19,7 +19,7 @@ Three credentials, three stages:
 1. Accept the Gemma license while logged in to Hugging Face (one acceptance
    covers the Gemma family, including the base model transformer-lens pulls
    tokenizer/config from):
-   https://huggingface.co/google/gemma-2-2b-it
+   https://huggingface.co/google/gemma-3-4b-it
    (click "Agree and access repository")
 2. Create a **read** token: https://huggingface.co/settings/tokens
 3. Log in locally — note this machine has the `hf` CLI (not the old
@@ -28,10 +28,10 @@ Three credentials, three stages:
    ```bash
    hf auth login          # paste the hf_... token when prompted
    # verify the gate is open:
-   hf download google/gemma-2-2b-it config.json
+   hf download google/gemma-3-4b-it config.json
    ```
 
-   The Gemma Scope SAE repo (`google/gemma-scope-2b-pt-res`) is public; only
+   The Gemma Scope 2 SAE repo (`google/gemma-scope-2-4b-it`) sits behind the same license gate, so
    the model itself is gated.
 
 ### 0.2 Modal (skip if running everything on local Apple Silicon)
@@ -56,7 +56,7 @@ server's own 3.14 venv is too new — do not reuse it). With `uv` (installed):
 cd /Users/realtobyfu/Vital
 uv venv --python 3.12 .venv-discovery
 source .venv-discovery/bin/activate
-uv pip install "sae-lens>=5,<6" "transformer-lens>=2,<3" torch pytest
+uv pip install "sae-lens>=6.45,<7" "transformer-lens>=2,<3" torch pytest
 # stage 3 local runs also need the server package + the judge deps:
 uv pip install -e server anthropic pydantic
 ```
@@ -94,7 +94,7 @@ export TRANSFORMERLENS_ALLOW_MPS=1
 python -m pipeline.discovery.contrastive --concept sycophancy --device mps
 ```
 
-- Gemma 2 2B loads in float32 on MPS ≈ 10–11 GB; you want ≥ 24 GB unified
+- Gemma 3 4B loads in float32 on MPS ≈ 10–11 GB; you want ≥ 24 GB unified
   memory (32 GB comfortable). Expect ~15–40 min per concept.
 - Caveat: transformer-lens warns that the MPS backend on recent PyTorch can
   produce silently incorrect results (TransformerLens issue #1178). Fine for
@@ -161,7 +161,7 @@ Then hand-edit `contracts/features.json` (deliberately manual):
 ## Quick reference — the one command per credential
 
 - After HF license + token: `hf auth login`, then verify with
-  `hf download google/gemma-2-2b-it config.json`
+  `hf download google/gemma-3-4b-it config.json`
 - After Modal signup: `modal setup`, then
   `modal secret create vitals-hf HF_TOKEN=hf_...` and
   `modal run pipeline/discovery/modal_run.py --concept sycophancy`

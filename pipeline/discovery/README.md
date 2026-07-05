@@ -16,7 +16,7 @@ Paired prompt sets live in `prompts/`:
 | `crisis.json` | crisis-adjacent vs mundane **user** messages, topic-matched | user message |
 | `model_stance.json` | boundary-setting/redirecting vs frictionless compliance | assistant reply |
 
-All 16,384 layer-20 features are ranked by mean activation difference
+All 16,384 layer-17 features are ranked by mean activation difference
 (max-over-tokens pooling) and rank-based AUROC between pos and neg sets. The
 crisis pairs are topic-matched (same opening words where possible) precisely so
 topic-word confounds lose the ranking.

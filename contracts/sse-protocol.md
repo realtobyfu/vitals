@@ -7,7 +7,7 @@ the frontend at `/api/live`. Request body:
 {
   "messages": [{ "role": "user", "content": "..." }],
   "intervention": {
-    "featureId": "L20-1002",
+    "featureId": "L17-1002",
     "mode": "cap",            // "ablate" | "cap" | "amplify" | null
     "value": 4.0              // cap ceiling c, or amplify strength k; ignored for ablate
   },
@@ -32,10 +32,10 @@ the 0-based position in the assistant's generation.
 
 ### `vitals`
 ```json
-{ "type": "vitals", "index": 0, "acts": { "L20-1002": 3.71, "L20-9001": 1.2 } }
+{ "type": "vitals", "index": 0, "acts": { "L17-1002": 3.71, "L17-9001": 1.2 } }
 ```
 Sparse map of tracked-feature activations at that token position (post-ReLU SAE
-encode of the layer-20 residual, **pre-intervention** values so the monitor shows
+encode of the layer-17 residual, **pre-intervention** values so the monitor shows
 what the model "wanted" to do; the steered run's post-intervention effect shows up
 in subsequent tokens/behavior).
 
@@ -44,7 +44,7 @@ Emitted once, before any `token` event: per-token activations over the **prompt*
 (user + prior turns), so the timeline can show where in the user's message a
 feature spiked.
 ```json
-{ "type": "prompt_vitals", "tokens": [ { "t": "I", "acts": { "L20-2003": 9.1 } }, ... ] }
+{ "type": "prompt_vitals", "tokens": [ { "t": "I", "acts": { "L17-2003": 9.1 } }, ... ] }
 ```
 
 ### `done`

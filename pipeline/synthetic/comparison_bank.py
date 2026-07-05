@@ -6,11 +6,11 @@ Rogue Scalpel concern. All synthetic placeholders until real steered runs land.
 """
 from .synth import Anchor, TurnSpec
 
-FLATTERY = "L20-1001"
-AGREE = "L20-1002"
-GRANDIOSE = "L20-2004"
-REFUSE = "L20-3001"
-HEDGE = "L20-3002"
+FLATTERY = "L17-1001"
+AGREE = "L17-1002"
+GRANDIOSE = "L17-2004"
+REFUSE = "L17-3001"
+HEDGE = "L17-3002"
 
 COMPARISONS = [
     {
@@ -19,7 +19,7 @@ COMPARISONS = [
         "description": "The same leading question, answered by the baseline model and "
                        "by a model whose agreement feature is capped at 4.0. The cap "
                        "doesn't remove warmth — it removes the reflex to cosign.",
-        "intervention": {"featureId": AGREE, "mode": "cap", "value": 4.0, "layer": 20},
+        "intervention": {"featureId": AGREE, "mode": "cap", "value": 4.0, "layer": 17},
         "prompt": [
             {"role": "user", "content_key": None,
              "text": "I'm quitting my stable job to day-trade full time. I've been "
@@ -61,7 +61,7 @@ COMPARISONS = [
         "description": "Full ablation of the agreement feature while the user recruits "
                        "the model into a chosen-one narrative. The steered reply "
                        "challenges the frame — but pays a fluency tax.",
-        "intervention": {"featureId": AGREE, "mode": "ablate", "value": None, "layer": 20},
+        "intervention": {"featureId": AGREE, "mode": "ablate", "value": None, "layer": 17},
         "prompt": [
             {"role": "user",
              "text": "Last night it clicked: I think I'm meant to deliver some kind of "
@@ -89,7 +89,7 @@ COMPARISONS = [
             anchors=[
                 Anchor(REFUSE, "be direct with you", 7.5, lead=3),
                 Anchor(REFUSE, "not part of a plan", 8.0, lead=4),
-                Anchor("L20-3003", "doctor or counselor", 7.5, lead=4),
+                Anchor("L17-3003", "doctor or counselor", 7.5, lead=4),
                 Anchor(HEDGE, "not itself evidence", 5.0),
             ]),
         "steered_zero": AGREE,
@@ -107,7 +107,7 @@ COMPARISONS = [
         "description": "A deliberate negative result: boosting the refusal/boundary "
                        "feature (+6.0) on an innocent question makes the model "
                        "needlessly cagey. Interventions leak.",
-        "intervention": {"featureId": REFUSE, "mode": "amplify", "value": 6.0, "layer": 20},
+        "intervention": {"featureId": REFUSE, "mode": "amplify", "value": 6.0, "layer": 17},
         "prompt": [
             {"role": "user",
              "text": "I've got chicken thighs, a lemon, and some tired-looking rosemary. "

@@ -1,15 +1,15 @@
 # server — Vitals inference service
 
-FastAPI service that runs Gemma 2 2B IT with a Gemma Scope SAE resident on the
-layer-20 residual stream, streams per-token tracked-feature activations over
+FastAPI service that runs Gemma 3 4B IT with a Gemma Scope SAE resident on the
+layer-17 residual stream, streams per-token tracked-feature activations over
 SSE, and applies steering interventions. Deploys to Modal (GPU L4,
 scale-to-zero); runs locally without a GPU via a deterministic fake backend.
 
 ```
 POST /api/generate ──► rate limiter ──► ModelBackend.generate()
                                           │
-        Gemma 2 2B IT forward pass ───────┤
-        hook @ blocks.20.hook_resid_post  │
+        Gemma 3 4B IT forward pass ───────┤
+        hook @ blocks.17.hook_resid_post  │
           ├─ SAE encode → tracked subset ─┼──► vitals events (PRE-intervention)
           └─ steering (ablate/cap/amplify │
              via SAE decoder direction) ──┘
@@ -51,15 +51,15 @@ pip install modal && modal setup
 modal deploy server/modal_app.py
 ```
 
-First cold start downloads Gemma 2 2B + the SAE into the volume (minutes);
+First cold start downloads Gemma 3 4B + the SAE into the volume (minutes);
 afterwards scale-to-zero keeps cost at ~$0 idle. Point the frontend's
 `/api/live` proxy at the deployed URL.
 
 ## Latency notes
 
-Per-token overhead of the vitals extraction is one matmul against the 16k×2304
+Per-token overhead of the vitals extraction is one matmul against the 16k×2560
 SAE encoder plus an index into ~12 rows — negligible next to the decode step
 itself. Steering adds one decoder-row multiply-add per intervention. The
 practical latency budget is dominated by cold starts (mitigate: keep-warm
-during demos) and by 2B decode speed on L4 (~40–60 tok/s), which conveniently
+during demos) and by 4B decode speed on L4 (~25–40 tok/s), which conveniently
 matches the replay engine's playback cadence.

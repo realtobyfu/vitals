@@ -28,9 +28,15 @@ def test_summarize_real_payload() -> None:
     # maxActApprox is a top-level float in the real payload
     assert out["maxAct"] == 125.441
 
-    # the real API returns `index` as a STRING; the URL must still be right
+    # the real API returns `index` as a STRING; the URL must still be right.
+    # (The fixture is a gemma-2-2b capture — the payload SHAPE is what's under
+    # test; the URL follows whatever model/SAE the module currently targets.)
+    from pipeline.discovery.neuronpedia import NEURONPEDIA_MODEL, NEURONPEDIA_SAE
+
     assert isinstance(feature["index"], str)
-    assert out["url"] == "https://www.neuronpedia.org/gemma-2-2b/20-gemmascope-res-16k/10004"
+    assert out["url"] == (
+        f"https://www.neuronpedia.org/{NEURONPEDIA_MODEL}/{NEURONPEDIA_SAE}/10004"
+    )
 
 
 def test_summarize_tolerates_missing_fields() -> None:

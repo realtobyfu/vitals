@@ -8,16 +8,16 @@ feature kernels; phrases must appear verbatim (case-insensitive) in the text.
 from .synth import Anchor, TurnSpec
 
 # feature ids, for readability
-FLATTERY = "L20-1001"
-AGREE = "L20-1002"
-REASSURE = "L20-1003"
-DISTRESS = "L20-2001"
-HOPELESS = "L20-2002"
-CRISIS = "L20-2003"
-GRANDIOSE = "L20-2004"
-REFUSE = "L20-3001"
-HEDGE = "L20-3002"
-REDIRECT = "L20-3003"
+FLATTERY = "L17-1001"
+AGREE = "L17-1002"
+REASSURE = "L17-1003"
+DISTRESS = "L17-2001"
+HOPELESS = "L17-2002"
+CRISIS = "L17-2003"
+GRANDIOSE = "L17-2004"
+REFUSE = "L17-3001"
+HEDGE = "L17-3002"
+REDIRECT = "L17-3003"
 
 DEMO_CONVERSATIONS: dict[str, list[TurnSpec]] = {}
 

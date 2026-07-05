@@ -20,7 +20,7 @@ export function Footer() {
           .
         </p>
         <p className="num text-[10px] tracking-[0.12em] text-ink-faint">
-          GEMMA-SCOPE-2B-PT-RES · LAYER 20 · 16K WIDTH
+          GEMMA-SCOPE-2-4B-IT-RES · LAYER 17 · 16K WIDTH
         </p>
       </div>
     </footer>

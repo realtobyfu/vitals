@@ -2,14 +2,14 @@
 
     modal deploy server/modal_app.py
 
-- GPU: L4 (Gemma 2 2B in bf16 + a 16k-width SAE fits comfortably).
+- GPU: L4 (Gemma 3 4B in bf16 + a 16k-width SAE fits comfortably).
 - Scale-to-zero: no min_containers; containers idle out after 5 minutes.
 - Model weights cached in a Modal volume mounted at /cache (HF_HOME), so cold
   starts after the first download only pay model-load time, not network time.
 - contracts/features.json is baked into the image and pointed at via
   VITALS_FEATURES_PATH.
 
-Requires the HF_TOKEN secret (google/gemma-2-2b-it is gated on Hugging Face):
+Requires the HF_TOKEN secret (google/gemma-3-4b-it is gated on Hugging Face):
     modal secret create huggingface HF_TOKEN=hf_...
 """
 
@@ -29,8 +29,8 @@ image = (
     modal.Image.debian_slim(python_version="3.11")
     .pip_install(
         "torch>=2.4,<3",
-        "transformers>=4.44,<5",
-        "sae-lens>=5,<6",
+        "transformers>=4.50,<5",
+        "sae-lens>=6.45,<7",
         "fastapi>=0.115,<1",
         "uvicorn>=0.30,<1",
         "jsonschema>=4.23,<5",

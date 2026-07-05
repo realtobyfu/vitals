@@ -14,8 +14,8 @@ all three consumers (`web/`, `server/`, `pipeline/`).
 
 ## Key conventions
 
-- **Feature ids** are strings of the form `"L20-<saeIndex>"` (e.g. `"L20-12082"`),
-  referring to Gemma Scope `gemma-scope-2b-pt-res-canonical`, layer 20, width 16k.
+- **Feature ids** are strings of the form `"L17-<saeIndex>"` (e.g. `"L17-12082"`),
+  referring to Gemma Scope `gemma-scope-2-4b-it-res`, layer 17, width 16k.
   Until the discovery pipeline (§6 of the spec) has been run for real, indices in
   `features.json` are **placeholders** and every file carrying activations must set
   `"synthetic": true`.

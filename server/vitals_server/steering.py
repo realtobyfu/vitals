@@ -1,4 +1,4 @@
-"""Feature-level steering math on the layer-20 residual stream.
+"""Feature-level steering math on the layer-17 residual stream.
 
 Interventions modify the residual `x` using the SAE decoder direction `d` of a
 single tracked feature, where `a` is the feature's *current* (pre-intervention)

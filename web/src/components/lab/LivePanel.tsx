@@ -10,7 +10,7 @@ import type { InterventionMode } from "@/lib/types";
  * contracts/sse-protocol.md (see lib/liveClient.ts for the SSE client).
  */
 export function LivePanel({ enabled }: { enabled: boolean }) {
-  const [featureId, setFeatureId] = useState("L20-1002");
+  const [featureId, setFeatureId] = useState("L17-1002");
   const [mode, setMode] = useState<InterventionMode>("cap");
   const [value, setValue] = useState(4.0);
 

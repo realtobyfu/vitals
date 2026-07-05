@@ -27,7 +27,7 @@ const newsreader = Newsreader({
 export const metadata: Metadata = {
   title: "Vitals — an EKG for a language model",
   description:
-    "A live safety monitor for language model internals: SAE features for sycophancy, user distress and boundary-setting, firing token-by-token inside Gemma 2 2B.",
+    "A live safety monitor for language model internals: SAE features for sycophancy, user distress and boundary-setting, firing token-by-token inside Gemma 3 4B.",
 };
 
 export default function RootLayout({

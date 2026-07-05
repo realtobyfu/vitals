@@ -1,6 +1,6 @@
 """Stage 1 of the discovery funnel: contrastive mining.
 
-Runs Gemma 2 2B + the full Gemma Scope layer-20 SAE (all 16,384 features, not
+Runs Gemma 3 4B + the full Gemma Scope layer-17 SAE (all 16,384 features, not
 just the tracked subset) over paired prompt sets and ranks features by how well
 they separate pos from neg examples:
 
@@ -23,10 +23,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
 
-MODEL_NAME = "google/gemma-2-2b-it"
-SAE_RELEASE = "gemma-scope-2b-pt-res-canonical"
-SAE_ID = "layer_20/width_16k/canonical"
-LAYER = 20
+MODEL_NAME = "google/gemma-3-4b-it"
+SAE_RELEASE = "gemma-scope-2-4b-it-res"
+SAE_ID = "layer_17_width_16k_l0_medium"
+LAYER = 17
 
 
 @dataclass
@@ -90,7 +90,7 @@ def pooled_activations(texts: list[str], device: str = "cuda", *,
     """max-over-tokens SAE activation per (example, feature).
 
     `model` / `sae` / `layer` are injectable for tests and reuse; the defaults
-    load the production Gemma 2 2B IT + Gemma Scope layer-20 pair.
+    load the production Gemma 3 4B IT + Gemma Scope layer-17 pair.
     """
     import torch
 

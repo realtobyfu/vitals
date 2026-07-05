@@ -4,7 +4,7 @@ Runs pooled_activations -> rank_features -> candidates JSON end to end with:
 - transformer-lens "tiny-stories-1M" (non-gated, ~10 MB download), and
 - a real, randomly-initialized sae_lens.SAE (so sae.encode() is the real
   sae-lens code, not a stub),
-exercising exactly the code production runs with Gemma 2 2B + Gemma Scope.
+exercising exactly the code production runs with Gemma 3 4B + Gemma Scope.
 
 Skips (rather than fails) only when the tiny model can't be downloaded.
 """
@@ -44,31 +44,44 @@ def tiny_model():
 
 @pytest.fixture(scope="module")
 def random_sae(tiny_model):
-    """A real sae_lens SAE (random weights) sized to the tiny model."""
-    from sae_lens import SAE, SAEConfig
-
+    """A real sae_lens SAE (random weights, jumprelu like Gemma Scope), built
+    with whichever construction API the installed sae-lens exposes."""
     torch.manual_seed(0)
-    cfg = SAEConfig(
-        architecture="jumprelu",  # Gemma Scope architecture
-        d_in=tiny_model.cfg.d_model,
-        d_sae=D_SAE,
-        activation_fn_str="relu",
-        apply_b_dec_to_input=True,
-        finetuning_scaling_factor=False,
-        context_size=128,
-        model_name=TINY_MODEL,
-        hook_name=f"blocks.{LAYER}.hook_resid_post",
-        hook_layer=LAYER,
-        hook_head_index=None,
-        prepend_bos=True,
-        dataset_path="",
-        dataset_trust_remote_code=False,
-        normalize_activations="none",
-        dtype="float32",
-        device="cpu",
-        sae_lens_training_version=None,
-    )
-    sae = SAE(cfg)
+    d_in = tiny_model.cfg.d_model
+    try:
+        # sae-lens >= 6: per-architecture config classes
+        from sae_lens.saes.jumprelu_sae import JumpReLUSAE, JumpReLUSAEConfig
+
+        cfg = JumpReLUSAEConfig(
+            d_in=d_in, d_sae=D_SAE, dtype="float32", device="cpu",
+            apply_b_dec_to_input=True, normalize_activations="none",
+        )
+        sae = JumpReLUSAE(cfg)
+    except ImportError:
+        # sae-lens 5.x: one SAEConfig with an architecture string
+        from sae_lens import SAE, SAEConfig
+
+        cfg = SAEConfig(
+            architecture="jumprelu",
+            d_in=d_in,
+            d_sae=D_SAE,
+            activation_fn_str="relu",
+            apply_b_dec_to_input=True,
+            finetuning_scaling_factor=False,
+            context_size=128,
+            model_name=TINY_MODEL,
+            hook_name=f"blocks.{LAYER}.hook_resid_post",
+            hook_layer=LAYER,
+            hook_head_index=None,
+            prepend_bos=True,
+            dataset_path="",
+            dataset_trust_remote_code=False,
+            normalize_activations="none",
+            dtype="float32",
+            device="cpu",
+            sae_lens_training_version=None,
+        )
+        sae = SAE(cfg)
     with torch.no_grad():  # default init is near-uniform; add spread
         sae.W_enc.copy_(torch.randn_like(sae.W_enc))
         sae.b_enc.copy_(torch.randn_like(sae.b_enc) * 0.1)

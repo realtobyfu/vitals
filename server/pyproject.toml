@@ -1,7 +1,7 @@
 [project]
 name = "vitals-server"
 version = "0.1.0"
-description = "Vitals: SAE feature monitoring + steering server for Gemma 2 2B IT"
+description = "Vitals: SAE feature monitoring + steering server for Gemma 3 4B IT"
 requires-python = ">=3.11"
 dependencies = [
     # Lean core: fake-model path + recorder validation. SSE is hand-rolled over
@@ -15,8 +15,8 @@ dependencies = [
 # Heavy GPU deps stay optional so the fake-model path installs fast.
 gpu = [
     "torch>=2.4,<3",
-    "transformers>=4.44,<5",
-    "sae-lens>=5,<6",
+    "transformers>=4.50,<5",
+    "sae-lens>=6.45,<7",
 ]
 deploy = [
     "modal>=0.73,<2",

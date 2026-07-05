@@ -13,13 +13,13 @@ Stage 3 (causal check) — same entrypoint, --stage causal:
 Stage 2 (neuronpedia.py) is CPU/network only — run it locally, no Modal needed.
 
 Requirements (see RUNBOOK.md):
-- Modal secret "vitals-hf" with HF_TOKEN (google/gemma-2-2b-it is gated).
+- Modal secret "vitals-hf" with HF_TOKEN (google/gemma-3-4b-it is gated).
 - Modal secret "vitals-anthropic" with ANTHROPIC_API_KEY — stage 3 only
   (the LLM judge); stage 1 does not need it.
 
 Weights are cached in the same "vitals-hf-cache" volume the inference server
 uses (server/modal_app.py), so a deployed server and the discovery funnel
-share one download of Gemma 2 2B.
+share one download of Gemma 3 4B.
 
 Run this from the repo root: the image bakes in pipeline/ (prompt pairs,
 judge rubric) and server/vitals_server/ (steering backend for stage 3).
@@ -46,8 +46,8 @@ image = (
     modal.Image.debian_slim(python_version="3.11")
     .pip_install(
         "torch>=2.4,<3",
-        "transformers>=4.44,<5",
-        "sae-lens>=5,<6",
+        "transformers>=4.50,<5",
+        "sae-lens>=6.45,<7",
         "transformer-lens>=2,<3",
         "anthropic>=0.40",
         "pydantic>=2,<3",

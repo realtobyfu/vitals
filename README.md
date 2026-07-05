@@ -26,7 +26,7 @@ negative results included.
 ```
 contracts/    Source of truth: feature manifest, SSE protocol, replay schemas
 web/          Next.js frontend — Monitor, Steering Lab, Findings (replay mode = pure static)
-server/       Python inference service — Gemma 2 2B IT + Gemma Scope SAE on Modal (L4)
+server/       Python inference service — Gemma 3 4B IT + Gemma Scope SAE on Modal (L4)
 pipeline/
   discovery/  Contrastive mining → Neuronpedia cross-check → causal sanity check
   evals/      Scenario harness, LLM-as-judge scoring, detection AUROC, side-effect metrics
