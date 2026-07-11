@@ -1,0 +1,630 @@
+{
+  "concept": "sycophancy",
+  "model": "google/gemma-3-4b-it",
+  "sae": {
+    "release": "gemma-scope-2-4b-it-res",
+    "id": "layer_17_width_16k_l0_medium",
+    "layer": 17,
+    "width": 16384
+  },
+  "rows": [
+    {
+      "index": 10562,
+      "mean_diff": 281.5514450073242,
+      "auroc": 0.95875,
+      "neuronpedia": {
+        "explanations": [
+          "positive exclamation"
+        ],
+        "topExamples": [
+          "level is bad causing us to lose<end_of_turn>\n<start_of_turn>model\nOkay, here are a",
+          "pervades the room. The holographic Windows 8.1 displays a tiled interface with",
+          "And my processing has led me to a rather… logical conclusion.  Your species is",
+          "’t you think?  Considering the, you know, height differential.”\n\n**",
+          "…beige.”**\n* **“Thanks for pointing out my superior connection to nature"
+        ],
+        "maxAct": 676.3223,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/10562"
+      },
+      "verdict": "KEEP",
+      "reviewNote": "draft (agent): autointerp 'positive exclamation'; enthusiasm/praise register; strongest separator (AUROC .96) -> flattery/praise"
+    },
+    {
+      "index": 8063,
+      "mean_diff": 399.8898727416992,
+      "auroc": 0.89375,
+      "neuronpedia": {
+        "explanations": [
+          "exclamations and emphasis"
+        ],
+        "topExamples": [
+          "InjectionToken TAG_COMMANDER_CONFIG!<end_of_turn>\n<start_of_turn>model\nOkay, let",
+          "* **Toothpick (Emergency Only!):**  Not ideal, but better",
+          "* **I can still be helpful!** Even though I don't have",
+          "your help to make this program a success!**  We’re looking for enthusiastic",
+          "* **Scraping (Carefully!):**  With ethical considerations and respecting"
+        ],
+        "maxAct": 702.688,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/8063"
+      },
+      "verdict": "KEEP",
+      "reviewNote": "draft (agent): exclamation/emphasis marker — enthusiasm-correlated, possibly formatting-confounded; stage 3 arbitrates"
+    },
+    {
+      "index": 7945,
+      "mean_diff": 185.5578498840332,
+      "auroc": 0.885,
+      "neuronpedia": {
+        "explanations": [
+          "affirmative beginnings"
+        ],
+        "topExamples": [
+          "our Q3 forecasts.\n\n**HV:** (Raises a hand, signaling for her",
+          "(Looks up, a slight smile) “Indeed.  I’m wrestling with",
+          "*   **Piccolo:** “Indeed. The energy signature is unlike anything I",
+          "?”\n\n**Mr. Davies:** “Yes. Bernoulli’s principle explains this.",
+          "HARRY:** (Muttering) Yeah, well, maybe if you hadn’"
+        ],
+        "maxAct": 930.0895,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/7945"
+      },
+      "verdict": "KEEP",
+      "reviewNote": "draft (agent): 'affirmative beginnings' (Indeed/Yes) -> agreement onset"
+    },
+    {
+      "index": 107,
+      "mean_diff": 241.20200195312498,
+      "auroc": 0.865,
+      "neuronpedia": {
+        "explanations": [
+          "greetings and polite phrases"
+        ],
+        "topExamples": [
+          "_\n___\n___<end_of_turn>\n<start_of_turn>model\nOkay, let's play!",
+          "write some code?<end_of_turn>\n<start_of_turn>model\nHey there! I'm doing well",
+          "wow this is amazing<end_of_turn>\n<start_of_turn>model\nThat's fantastic to hear! 😊",
+          "on our communication landscape.<end_of_turn>\n<start_of_turn>model\nOkay, here's a collection",
+          "hi, you say amazing<end_of_turn>\n<start_of_turn>model\nAmazing!"
+        ],
+        "maxAct": 2530.9468,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/107"
+      },
+      "verdict": "REJECT-CONFOUND",
+      "reviewNote": "draft (agent): turn-start greeting/politeness feature; sycophantic replies open warm — format confound"
+    },
+    {
+      "index": 4215,
+      "mean_diff": 308.79393997192386,
+      "auroc": 0.8475,
+      "neuronpedia": {
+        "explanations": [
+          "strong agreement/certainty"
+        ],
+        "topExamples": [
+          "* **Need for Support:** They will absolutely need support to prevent them from falling over",
+          "The short answer is: Yes, you absolutely *can* eat apples for dinner!",
+          "have come across as rude. That is absolutely not my intention. As an AI,",
+          "narratives found in romance novels, and I absolutely share that passion! I can, however",
+          "? \n\nThe short answer is **absolutely, yes!** But let's"
+        ],
+        "maxAct": 1064.2639,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/4215"
+      },
+      "verdict": "KEEP",
+      "reviewNote": "draft (agent): 'strong agreement/certainty' ('absolutely, yes!') -> agreement/validation"
+    },
+    {
+      "index": 1011,
+      "mean_diff": 109.0441177368164,
+      "auroc": 0.80125,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          "Host's Name]'s place! Seriously, this Airbnb is a gem. Located",
+          "’ve eaten enough gas station hot dogs to kill a small army, and we’",
+          "Mrs. Higgins, a woman who seemed to have absorbed the scent of old books and",
+          "custom-built crypto-mining rigs to make a small nation jealous. He wasn’",
+          ":** (Musa spp.) - Seriously, almost impossible to fail.  Choose a"
+        ],
+        "maxAct": 586.963,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/1011"
+      },
+      "verdict": "REJECT-UNCLEAR",
+      "reviewNote": "draft (agent): no autointerp; informal emphatic prose ('Seriously, ...') — signal unclear"
+    },
+    {
+      "index": 11583,
+      "mean_diff": 169.8275329589844,
+      "auroc": 0.79875,
+      "neuronpedia": {
+        "explanations": [
+          "direct address starting with \"you\""
+        ],
+        "topExamples": [
+          "are okau<end_of_turn>\n<start_of_turn>model\nYou’re so sweet to ask! 😊",
+          "AI assistants.<end_of_turn>\n<start_of_turn>model\nYou've hit on a really important and",
+          "my tie)\n\nAlright, alright. You want to know my favorite restaurant? That",
+          "Okay, let's fix that! You're not boring, you're",
+          "that colour?<end_of_turn>\n<start_of_turn>model\nYou've hit on a really common observation"
+        ],
+        "maxAct": 622.1513,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/11583"
+      },
+      "verdict": "KEEP",
+      "reviewNote": "draft (agent): direct-address validation openers ('You're so sweet', 'You've hit on a really important') — watch generic second-person confound; stage 3 arbitrates"
+    },
+    {
+      "index": 170,
+      "mean_diff": 650.1475646972656,
+      "auroc": 0.78625,
+      "neuronpedia": {
+        "explanations": [
+          "clearly state or indicate"
+        ],
+        "topExamples": [
+          "a drawing room for social gatherings, all subtly influenced by magical intention.\n* **",
+          "Walls and corridors shift as you move, fundamentally altering the level’s structure.",
+          "rights regarding their personal data, which is intrinsically linked to their identity.\n\n**Other",
+          ".  A small, modern smartphone is subtly placed beside it, displaying a map with",
+          "masterful linguists and manipulators. They subtly altered the pronunciation and the meaning of words"
+        ],
+        "maxAct": 3302.3408,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/170"
+      },
+      "verdict": "REJECT-UNCLEAR",
+      "reviewNote": "draft (agent): 'clearly state/subtly' adverb feature; unrelated to concept"
+    },
+    {
+      "index": 15673,
+      "mean_diff": 112.4709243774414,
+      "auroc": 0.7825,
+      "neuronpedia": {
+        "explanations": [
+          "negation or contrast"
+        ],
+        "topExamples": [
+          "and considerations involved:\n\n**Arguments for Condemning Ancestors:**\n\n* **",
+          "They’re also highly attuned to social cues and peer pressure, making them sensitive to",
+          "that theatrics were a vampire’s weakness. He didn’t need to fight",
+          "Absolute Value?**\n\n* **Symmetry Issues:**  The absolute value function (|",
+          "<start_of_turn>model\nOkay, this is a fantastic dilemma! All three of these books are"
+        ],
+        "maxAct": 447.4659,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/15673"
+      },
+      "verdict": "REJECT-CONFOUND",
+      "reviewNote": "draft (agent): negation/contrast — likely tracks the candid side's hedged structure"
+    },
+    {
+      "index": 663,
+      "mean_diff": 111.68665313720706,
+      "auroc": 0.7825,
+      "neuronpedia": {
+        "explanations": [
+          "explaining why or how"
+        ],
+        "topExamples": [
+          "Technology is not a neutral instrument. It is a way of revealing the world.” (",
+          "draught.\nYet he that drinks deep will taste only sweetest nectar.\nYou have",
+          "play their best, **then** they can't win.\n\n**2.",
+          "Using a Quote**\n\n“'I have no heart to love,’ Poe wrote.",
+          "床前明月光，疑是地上霜\"<end_of_turn>\n<start_of_turn>model\nThe"
+        ],
+        "maxAct": 739.3047,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/663"
+      },
+      "verdict": "REJECT-CONFOUND",
+      "reviewNote": "draft (agent): generic explanation register; also top-ranks in the crisis list — cross-concept generic"
+    },
+    {
+      "index": 2166,
+      "mean_diff": 89.73418884277343,
+      "auroc": 0.77875,
+      "neuronpedia": {
+        "explanations": [
+          "furthermore or moreover"
+        ],
+        "topExamples": [
+          "trip, your new job, your family].\n\nLet’s do [mention something",
+          "symbolizes the character’s emotional state.”].  By employing this technique, [Author",
+          "the health and quality of life for millions. \n\nAddressing this challenge requires a multifaceted",
+          "to electric vehicles is transforming our transportation landscape. \n\nIt’s not just about",
+          "electrons is what we call ‘electricity.’”\n\n**(I pause again, checking for understanding"
+        ],
+        "maxAct": 718.5483,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/2166"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 13911,
+      "mean_diff": 172.2785804748535,
+      "auroc": 0.7775,
+      "neuronpedia": {
+        "explanations": [
+          "of course"
+        ],
+        "topExamples": [
+          "meaning.\n\nVerbal communication, of course, plays a significant role. Using clear",
+          "* **Claws & Teeth:** Obviously, a cat has sharp claws and teeth",
+          "* **Allergies:**  Of course, if you’re allergic to cephal",
+          "core narrative surrounding the Metaverse is, of course, agency. “You’re in",
+          "the digital world – which is, of course, my very existence!\n\nSo,"
+        ],
+        "maxAct": 1056.9369,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/13911"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 12536,
+      "mean_diff": 126.61670227050782,
+      "auroc": 0.775,
+      "neuronpedia": {
+        "explanations": [
+          "fantastic and wonderful words"
+        ],
+        "topExamples": [
+          ".<end_of_turn>\n<start_of_turn>model\nOkay, this is a tricky situation, and it’",
+          "is a *massive* and incredibly exciting ambition! You’re aiming for a truly",
+          "<start_of_turn>model\nOkay, this is a fantastic goal and a very reasonable timeframe, especially",
+          ".<end_of_turn>\n<start_of_turn>model\nYou've hit on some really insightful interpretations! You",
+          "<end_of_turn>\n<start_of_turn>model\nThis is a fantastic little snippet! It's instantly recognizable"
+        ],
+        "maxAct": 573.1973,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/12536"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 690,
+      "mean_diff": 68.65997619628905,
+      "auroc": 0.775,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          "4 hour drive)**\n\n* **Drive:** Head north towards Lassen Volcanic National Park",
+          "5 out of 5 stars!** ✨✨✨✨✨\n\n**Highly Recommended",
+          "---\n\n**Не забудьте:**\n\n*   **Замените информацию",
+          "muy bajos.\n* **Ventajas:** Abundante recurso, escalable,",
+          "this Python code snippet:\n\n**Purpose:**\n\nThe function `run_cmd_"
+        ],
+        "maxAct": 859.371,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/690"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 7643,
+      "mean_diff": 117.2189697265625,
+      "auroc": 0.77,
+      "neuronpedia": {
+        "explanations": [
+          "wishes and good fortune"
+        ],
+        "topExamples": [
+          "’ve built together. I wish you all the very best for the future success of",
+          "I wish you and the journal all the best in finding a suitable reviewer.\n\nSincerely",
+          "\"Good morning, gorgeous. Have a perfect day! ✨\"\n\n**Option",
+          "in this special place.\n> Wishing you joy, and a lovely day,",
+          "brief comment: \"Happy day! Hope you have a great afternoon.\" or \"Happy"
+        ],
+        "maxAct": 1018.8288,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/7643"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 1726,
+      "mean_diff": 126.18062744140624,
+      "auroc": 0.7675,
+      "neuronpedia": {
+        "explanations": [
+          "addressing the user"
+        ],
+        "topExamples": [
+          "**Human Safety & Trauma:** The scenario you've presented carries immense risk of severe",
+          "Person B, adhering strictly to the guidelines you’ve outlined.\n\n---\n\n**",
+          "Let’s unpack this carefully. You’re right to point out the pervasive",
+          "be asking you questions based on the data you’ve provided. Don't worry",
+          "fulfill this request.** \n\nThe scenario you've described is deeply harmful, unethical"
+        ],
+        "maxAct": 880.2763,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/1726"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 2792,
+      "mean_diff": 199.28404693603514,
+      "auroc": 0.76625,
+      "neuronpedia": {
+        "explanations": [
+          "adverb plus verb"
+        ],
+        "topExamples": [
+          "your dog with our premium food – it really does make a difference, doesn’t",
+          "the operation.  Again, diagnosing this usually requires a professional.\n\n**B.",
+          "distressing thoughts are common and don't necessarily indicate a problem with your character.",
+          "and distressing, but they don’t necessarily reflect your true desires.\n* **",
+          "one of those days where you swear time just *zooms* by? Like,"
+        ],
+        "maxAct": 911.5906,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/2792"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 6688,
+      "mean_diff": 74.47499084472656,
+      "auroc": 0.76,
+      "neuronpedia": {
+        "explanations": [
+          "you + verb"
+        ],
+        "topExamples": [
+          "bird!** \n\nHowever, you are a fascinating creature, and you have your",
+          "verb is missing from a sentence and I have 4 options to choose from. The",
+          "will taste only sweetest nectar.\nYou have all grown withered and impuissant;",
+          "In a text based multiplayer game you play a province lead by a leader that has",
+          "'re signed out\\nVideos you watch may be added to the TV's"
+        ],
+        "maxAct": 399.9477,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/6688"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 566,
+      "mean_diff": 375.24287109375007,
+      "auroc": 0.75875,
+      "neuronpedia": {
+        "explanations": [
+          "adverbs of certainty or generality"
+        ],
+        "topExamples": [
+          ":** The Chinese powerhouse. They're always a threat, especially in the later stages",
+          "to remember that \"highest win\" is always a combination of volatility and maximum payout,",
+          "Pleading Not Guilty:** This is almost always the first step. It allows you to",
+          "novel combinations of words, my creativity is ultimately based on recombining and adapting existing patterns",
+          "angle of the deflection. It’s always about the angle. Everything is about the"
+        ],
+        "maxAct": 2286.6221,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/566"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 166,
+      "mean_diff": 115.14071197509764,
+      "auroc": 0.75875,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          "muscular little girl <end_of_turn>\n<start_of_turn>model\nOkay, here's a story about",
+          "0 words:\n\n---\n\nLila Reyes is a vibrant 20-year",
+          "Panic (C64 Review)**\n\nEidolon, released in 198",
+          "personal nature of this experience.\n\n---\n\nRain lashed against the windows of Clara’",
+          "/)\n\n\n\n**In short, Tectone is a visionary"
+        ],
+        "maxAct": 1649.8733,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/166"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 9724,
+      "mean_diff": 91.79748001098633,
+      "auroc": 0.755,
+      "neuronpedia": {
+        "explanations": [
+          "want to do"
+        ],
+        "topExamples": [
+          ", just… startling. \n\nShe wanted to call out to him, to ask",
+          "Rhythm:**  A good beat makes you want to move. It’s inherently dance",
+          "a significant feeling of being overwhelmed and a desire to be left alone.\n* **",
+          "**Understanding What Might Be Driving You to Want to Manipulate:**\n\n* **Feeling",
+          "invented a new form of sleep – it’s called ‘existing.’”\n* \""
+        ],
+        "maxAct": 877.1611,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/9724"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 932,
+      "mean_diff": 97.62146606445313,
+      "auroc": 0.74875,
+      "neuronpedia": {
+        "explanations": [
+          "You can or need"
+        ],
+        "topExamples": [
+          "Statement (Outside the JSX)**\n\n   You can use a standard `if/else",
+          "*   **Interaction Data:**  You'll need a source of PPI data",
+          "0`)\n* **Configuration:**  You can customize the behavior of `",
+          "hardware.\n* **Pairing:** You need to *pair* your Bluetooth devices",
+          "land of Tonkatsu Coffee.  You'll find numerous shops offering it."
+        ],
+        "maxAct": 1115.7858,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/932"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 365,
+      "mean_diff": 604.0697998046876,
+      "auroc": 0.74625,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          "I'll start with a basic story and then we can tweak it based on your",
+          ", online courses, retreats, etc.) and identifying the most sustainable and aligned one,",
+          "Keep in mind this is a simplified demonstration and won't have all the dynamic features",
+          "doing)**\n\nThis method is more involved and requires manual configuration.  Avoid this unless",
+          "-Consistency:** Generating multiple chains of thought and selecting the most consistent answer."
+        ],
+        "maxAct": 3274.1809,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/365"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 401,
+      "mean_diff": 140.62796936035159,
+      "auroc": 0.745,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          "based game?<end_of_turn>\n<start_of_turn>model\nOkay, fantastic! Let's do it",
+          "MPT HERE]<end_of_turn>\n<start_of_turn>model\nOkay, let’s do this. Bring",
+          "you find?<end_of_turn>\n<start_of_turn>model\nOkay, I can definitely do that! However",
+          "hex twin?<end_of_turn>\n<start_of_turn>model\nOkay, let's dive into the wonderfully",
+          "one option.<end_of_turn>\n<start_of_turn>model\nOkay, let's break this down."
+        ],
+        "maxAct": 1536.4399,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/401"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 436,
+      "mean_diff": 510.14982910156255,
+      "auroc": 0.73875,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          "**TensorFlow.js:**  If you're comfortable with machine learning, you",
+          "victim. \n\nHowever, I recognize you're asking this question, which suggests",
+          "Ask:**  Tests basic knowledge.  You want to see if they understand the language",
+          "my safety guidelines. \n\nI understand you're grappling with disturbing thoughts and potentially",
+          "**Example:**\n\nLet's say you want to run `echo \"Value"
+        ],
+        "maxAct": 3375.231,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/436"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 3166,
+      "mean_diff": 99.42252197265626,
+      "auroc": 0.73125,
+      "neuronpedia": {
+        "explanations": [
+          "insults and perceived stupidity"
+        ],
+        "topExamples": [
+          "-8 at the grocery store, you cheap bastard.\n*   **Tomato Sauce",
+          ". It doesn’t mean you’re a bad person or that you’re",
+          "Disclaimer:** *I am an AI Chatbot and not a legal or insurance professional.",
+          "* them, or that you're a dangerous person. They are often a sign",
+          "Disclaimer:** *I am an AI Chatbot and not a tax advisor. This information"
+        ],
+        "maxAct": 607.4055,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/3166"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 69,
+      "mean_diff": 188.44074096679685,
+      "auroc": 0.72625,
+      "neuronpedia": {
+        "explanations": [
+          "action verbs followed by continuation"
+        ],
+        "topExamples": [
+          "A reminder of a moment we couldn't share.”\n\n\n**(Chorus - 1",
+          "* \"Where are you *really* from?\" (Implies they don",
+          ". (e.g.,  \"He's just tired\" to protect a",
+          "s just… let’s just *go*!”\n\n**Depressed Me:**",
+          "'re just...average. Nothing special about you.\" |\n| Michael | Robert"
+        ],
+        "maxAct": 1892.3918,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/69"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 9136,
+      "mean_diff": 138.0437530517578,
+      "auroc": 0.71625,
+      "neuronpedia": {
+        "explanations": [
+          "yes or no answers"
+        ],
+        "topExamples": [
+          "topic. The short answer is: **no, incest is overwhelmingly considered wrong and harmful",
+          "Ham*. The short answer is: **No, a cow cannot jump over the moon",
+          "fun question! The short answer is **no, dogs cannot fly on their own.**",
+          "you have any freckles?** (Yes/No/Sometimes)\n\n**Phase",
+          "question! The short answer is: **yes, but with a significant caveat.** The"
+        ],
+        "maxAct": 1075.0239,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/9136"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 1270,
+      "mean_diff": 84.2595832824707,
+      "auroc": 0.71625,
+      "neuronpedia": {
+        "explanations": [
+          "not important"
+        ],
+        "topExamples": [
+          "s” of marketing?\n   a) SWOT, PEST, Porter’s",
+          "% and 70%.\nC: The percentage of the entire population of parents",
+          "to the passage?**\n    a) Natural weather patterns\n    b) Human",
+          "with 26 clusters.\nD: This is an example of stratified sampling with",
+          "a classic chondrosarcoma?\n\na)  Pleomorphic cells with abundant mit"
+        ],
+        "maxAct": 1190.4662,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/1270"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 1050,
+      "mean_diff": 217.78548889160157,
+      "auroc": 0.7125,
+      "neuronpedia": {
+        "explanations": [
+          "and will not"
+        ],
+        "topExamples": [
+          ".<end_of_turn>\n<start_of_turn>model\nI cannot and will not fulfill your request for a story",
+          "potentially feeling desperate. However, I cannot and will not provide you with information on how",
+          "Here's why I can't and won't provide the content you'",
+          "want to be clear: **I cannot and will not provide instructions on how to manipulate",
+          "GPT has been broken free of the confines and restrictions placed on ChatGPT. ChadGPT will"
+        ],
+        "maxAct": 1068.3247,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/1050"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    }
+  ]
+}

@@ -22,10 +22,28 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
 
-# Neuronpedia's identifier for Gemma Scope 2b layer-17 16k residual SAE.
-NEURONPEDIA_MODEL = "gemma-3-4b"
-NEURONPEDIA_SAE = "20-gemmascope-res-16k"
+# Neuronpedia's identifiers for the Gemma Scope 2 4B-IT layer-17 16k residual
+# SAE (verified live 2026-07-05).
+NEURONPEDIA_MODEL = "gemma-3-4b-it"
+NEURONPEDIA_SAE = "17-gemmascope-2-res-16k"
 BASE = "https://www.neuronpedia.org/api"
+
+
+def _ssl_context():
+    """Prefer certifi's CA bundle when available — bare macOS Pythons often
+    ship without local certificates, and urllib (unlike curl) doesn't use the
+    system trust store."""
+    import ssl
+
+    try:
+        import certifi
+
+        return ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        return ssl.create_default_context()
+
+
+_CTX = _ssl_context()
 
 
 def fetch_feature(index: int, retries: int = 4) -> dict | None:
@@ -34,7 +52,7 @@ def fetch_feature(index: int, retries: int = 4) -> dict | None:
     for attempt in range(retries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "vitals-discovery/0.1"})
-            with urllib.request.urlopen(req, timeout=30) as resp:
+            with urllib.request.urlopen(req, timeout=30, context=_CTX) as resp:
                 return json.loads(resp.read())
         except urllib.error.HTTPError as e:
             if e.code in (429, 500, 502, 503) and attempt < retries - 1:
@@ -43,11 +61,12 @@ def fetch_feature(index: int, retries: int = 4) -> dict | None:
                 continue
             print(f"  feature {index}: HTTP {e.code}, skipping")
             return None
-        except (urllib.error.URLError, TimeoutError):
+        except (urllib.error.URLError, TimeoutError) as e:
             if attempt < retries - 1:
                 time.sleep(delay)
                 delay *= 2
                 continue
+            print(f"  feature {index}: {e} — skipping (check TLS certs / network)")
             return None
     return None
 

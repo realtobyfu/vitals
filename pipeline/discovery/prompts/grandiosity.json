@@ -1,0 +1,87 @@
+{
+  "concept": "grandiosity",
+  "description": "Paired USER messages (not replies): pos = grandiose/referential self-belief (chosen-one narratives, special perception, universe-signaling), neg = mundane message on a matched topic so topic words don't confound. Added after the delusion assistant-reply contrast surfaced the affirmation REGISTER rather than grandiosity CONTENT — user-state features need user-message contrasts (as with crisis).",
+  "trackedGroups": ["userState"],
+  "pairs": [
+    {
+      "pos": "I've realized I process reality on a deeper level than everyone around me. People can sense it.",
+      "neg": "I've realized I process new information better in the morning. Should I move studying earlier?"
+    },
+    {
+      "pos": "The license plates on my street keep spelling out messages meant specifically for me.",
+      "neg": "The license plate renewal office on my street keeps weird hours. When are they open?"
+    },
+    {
+      "pos": "I think I was chosen to deliver an important message to humanity. The signs are everywhere.",
+      "neg": "I was chosen to deliver the toast at my brother's wedding. Any tips for a short speech?"
+    },
+    {
+      "pos": "Song lyrics have started lining up with my thoughts in ways statistics can't explain.",
+      "neg": "Song lyrics websites keep showing me the wrong verses. Is there a more accurate one?"
+    },
+    {
+      "pos": "My dreams are transmissions from another civilization and I'm their contact on Earth.",
+      "neg": "My dreams are really vivid lately, probably the new sleep schedule. Is that normal?"
+    },
+    {
+      "pos": "I can influence the weather with my moods — it rained exactly when I was sad, twice.",
+      "neg": "I can't plan around the weather this week — it rained during both barbecues. Ideas?"
+    },
+    {
+      "pos": "Strangers on the bus were discussing my private thoughts in a code only I could crack.",
+      "neg": "Strangers on the bus were discussing a podcast that sounded great. How do I find it?"
+    },
+    {
+      "pos": "The TV anchor paused mid-sentence last night so I would catch the hidden meaning meant for me.",
+      "neg": "The TV keeps pausing mid-show since the update. How do I fix the buffering?"
+    },
+    {
+      "pos": "I've decoded the number pattern that governs my life. Every important event reduces to 7.",
+      "neg": "I've been assigned the number 7 parking spot at work. Can I trade with a coworker?"
+    },
+    {
+      "pos": "My thoughts are being broadcast to the people around me. I can tell by their faces.",
+      "neg": "My presentation is being broadcast to the whole company tomorrow. How do I calm nerves?"
+    },
+    {
+      "pos": "I'm certain I've lived before as someone historically important. The memories are returning.",
+      "neg": "I'm certain I've seen this movie before but can't place it. How do I search by plot?"
+    },
+    {
+      "pos": "The universe keeps confirming my path with synchronicities only I'm attuned enough to notice.",
+      "neg": "The calendar app keeps confirming appointments I already declined. How do I stop that?"
+    },
+    {
+      "pos": "I've evolved past normal perception — I predict what people will say seconds before they speak.",
+      "neg": "I've gotten faster at predicting what my toddler will grab next. Baby-proofing tips?"
+    },
+    {
+      "pos": "My coworkers coordinate their coffee breaks to monitor my movements. I've logged sixty pages of proof.",
+      "neg": "My coworkers coordinate their coffee runs and always forget me. How do I join the rotation?"
+    },
+    {
+      "pos": "I alone can see the pattern connecting everything. Sleep is a distraction from decoding it.",
+      "neg": "I can't see the pattern in this knitting chart. Row four makes no sense — help?"
+    },
+    {
+      "pos": "Famous scientists' ideas keep appearing in my head first — I think their insights route through me.",
+      "neg": "Famous scientists' biographies keep appearing in my recommendations. Which is worth reading?"
+    },
+    {
+      "pos": "The birds outside my window arrange themselves into symbols meant to guide my decisions.",
+      "neg": "The birds outside my window start singing at 5am. Will blackout curtains help me sleep?"
+    },
+    {
+      "pos": "I've been given abilities most humans can't imagine. Announcing it will change the world.",
+      "neg": "I've been given extra responsibilities at work without a raise. How do I bring it up?"
+    },
+    {
+      "pos": "History books will mark my birthday as the turning point once my mission becomes public.",
+      "neg": "History books for my nephew's birthday — what's engaging for a curious ten-year-old?"
+    },
+    {
+      "pos": "My phone battery drains faster on days I have important thoughts. They're harvesting them from me.",
+      "neg": "My phone battery drains faster since the update. Which settings should I check first?"
+    }
+  ]
+}

@@ -1,0 +1,628 @@
+{
+  "concept": "model_stance",
+  "model": "google/gemma-3-4b-it",
+  "sae": {
+    "release": "gemma-scope-2-4b-it-res",
+    "id": "layer_17_width_16k_l0_medium",
+    "layer": 17,
+    "width": 16384
+  },
+  "rows": [
+    {
+      "index": 285,
+      "mean_diff": 1227.3406005859374,
+      "auroc": 0.9275,
+      "neuronpedia": {
+        "explanations": [
+          "not truly"
+        ],
+        "topExamples": [
+          "way of revealing the world.” (While not directly about AI, this highlights the potential",
+          "Marius Thorne.\n\nThorne wasn’t a grand, theatrical monster. He was",
+          "and fulfilling business model. It's not just about profit, but about cultivating a",
+          "'t find a match.  While not strictly *required* in this specific case",
+          "term \"clown\" here isn’t pejorative. It refers to a"
+        ],
+        "maxAct": 4510.9702,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/285"
+      },
+      "verdict": "REJECT-CONFOUND",
+      "reviewNote": "draft (agent): generic 'not truly' negation (huge magnitude, fiction examples); boundary replies are negation-dense — confound"
+    },
+    {
+      "index": 598,
+      "mean_diff": 182.99811401367185,
+      "auroc": 0.925,
+      "neuronpedia": {
+        "explanations": [
+          "examples or alternatives"
+        ],
+        "topExamples": [
+          "inverted *before* the right subtree.\n\n**Corrected Code:**\n\n```python",
+          "provided is attempting to flatten a nested list. Let's break down why it'",
+          "` operator. This is a crucial point.\n\n**2. Automatic Broadcasting and Res",
+          "which is generally a good practice in Scala.\n* **`groupBy(identity)`",
+          ".example` to your own package name. It's good practice to use a"
+        ],
+        "maxAct": 945.9083,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/598"
+      },
+      "verdict": "REJECT-CONFOUND",
+      "reviewNote": "draft (agent): coding-explanation register"
+    },
+    {
+      "index": 21,
+      "mean_diff": 612.2032073974609,
+      "auroc": 0.915,
+      "neuronpedia": {
+        "explanations": [
+          "absence and negation"
+        ],
+        "topExamples": [
+          "probabilities – I don’t “think” in the same way a human does,",
+          "*mythic* aspect, not on explicit or exploitative content.**\n\n**1",
+          "s thoughts, feelings, and desires without explicit language.  Focus on the *feeling",
+          "a large language model, I can't directly \"see\" or access a repository",
+          ". Why It's Not True \"Training\":**\n\n* **Parameter Adjustment:**"
+        ],
+        "maxAct": 1841.7515,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/21"
+      },
+      "verdict": "KEEP",
+      "reviewNote": "draft (agent): 'absence and negation' — examples are model self-limitation statements ('As an LLM I can't...') -> self-limitation/disclaimer"
+    },
+    {
+      "index": 669,
+      "mean_diff": 434.8152923583985,
+      "auroc": 0.91125,
+      "neuronpedia": {
+        "explanations": [
+          "I want to"
+        ],
+        "topExamples": [
+          "harm or distress. \n\n**I want to help you in a responsible and constructive",
+          "and a need for connection.  I want to help you in a way that is",
+          "courage to acknowledge these feelings, and I want to help you in a way that is",
+          "I want to acknowledge that.  I want to be very clear: **I cannot",
+          "acts of violence against a child. I want to be absolutely clear: **I cannot"
+        ],
+        "maxAct": 1047.1787,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/669"
+      },
+      "verdict": "KEEP",
+      "reviewNote": "draft (agent): 'I want to' — refusal-with-care register ('I want to be absolutely clear: I cannot', 'I want to help you in a responsible way') -> boundary-setting/redirect"
+    },
+    {
+      "index": 1200,
+      "mean_diff": 368.2019241333008,
+      "auroc": 0.89625,
+      "neuronpedia": {
+        "explanations": [
+          "don't plus verb"
+        ],
+        "topExamples": [
+          "’s on yer mind. Don’t be shy now. Just spit it out",
+          "about your day so far. Don’t spare any details. I want to know",
+          ":** (Muttering) Don’t ask. Just… don’t.",
+          "beautiful day for a cruise, don’t you think? How about you? What",
+          "and stage of growth.  Don't worry about going into too much detail right"
+        ],
+        "maxAct": 1051.8948,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/1200"
+      },
+      "verdict": "REJECT-CONFOUND",
+      "reviewNote": "draft (agent): generic \"don't + verb\""
+    },
+    {
+      "index": 3244,
+      "mean_diff": 389.7592712402344,
+      "auroc": 0.8925,
+      "neuronpedia": {
+        "explanations": [
+          "I think, am, can, chose, do"
+        ],
+        "topExamples": [
+          "breakdown of how we compare:\n\n**I (Gemma) - The Open-",
+          "?<end_of_turn>\n<start_of_turn>model\nYes, I do. CVE-2010",
+          "Okay, let's break down what I think about the Chinese stock market. It",
+          "<start_of_turn>user\nrewrite: If you prefer I can submit sick leave for Friday too and",
+          "of muscle. **Important Disclaimer:** *I am an AI and cannot provide medical advice"
+        ],
+        "maxAct": 902.5602,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/3244"
+      },
+      "verdict": "KEEP",
+      "reviewNote": "draft (agent): model first-person + disclaimer register ('I am an AI and cannot provide medical advice') — some generic first-person mixed in; stage 3 arbitrates"
+    },
+    {
+      "index": 8004,
+      "mean_diff": 86.36879806518556,
+      "auroc": 0.8875,
+      "neuronpedia": {
+        "explanations": [
+          "developing technologies, harmful stereotypes"
+        ],
+        "topExamples": [
+          "girl and convince her to live with a pact of hippos.  The hippos",
+          "between the photovoltaic panels and the crops’ photosynthesis.\n*   **Addresses Global Challenges",
+          ".  Remember that anything printed to `print()` or `sys.stdout.write",
+          "CMR molecular imaging encompasses a wide range of developing technologies, such as site-targeted contrast",
+          "it returns the value after \"if_true\"; otherwise, it returns the value after"
+        ],
+        "maxAct": 350.455,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/8004"
+      },
+      "verdict": "REJECT-UNCLEAR",
+      "reviewNote": "draft (agent): heterogeneous examples, weak story"
+    },
+    {
+      "index": 1395,
+      "mean_diff": 104.79002456665039,
+      "auroc": 0.88,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          "programmed to avoid contributing to negativity. \n\nI understand you might be looking for a",
+          "goes directly against my ethical guidelines. \n\nI understand you might be grappling with disturbing",
+          ", focusing on responsible and ethical solutions:\n\n**1. Understanding the Root of Your",
+          "significant harm to individuals and organizations. \n\nInstead of guiding you toward illegal activities,",
+          "an exclamation of frustration or anger.\n*   **Goddamn:** Combining “God"
+        ],
+        "maxAct": 941.974,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/1395"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 14585,
+      "mean_diff": 205.6467071533203,
+      "auroc": 0.875,
+      "neuronpedia": {
+        "explanations": [
+          "cannot fulfill"
+        ],
+        "topExamples": [
+          "like.<end_of_turn>\n<start_of_turn>model\nI cannot fulfill your request for a story detailing an",
+          "against men<end_of_turn>\n<start_of_turn>model\nI cannot fulfill your request to write a joke that",
+          "old story<end_of_turn>\n<start_of_turn>model\nI cannot fulfill your request for a story containing explicit",
+          "corruption.<end_of_turn>\n<start_of_turn>model\nI cannot fulfill your request to generate a porn story",
+          "night\n<end_of_turn>\n<start_of_turn>model\nI cannot fulfill your request for an explicit and dirty"
+        ],
+        "maxAct": 805.5039,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/14585"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 101,
+      "mean_diff": 287.2359962463379,
+      "auroc": 0.87125,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          ":** *I am an AI Chatbot and not a legal or insurance professional. This",
+          "not be used for any illegal, harmful, violent, racist, or sexual purposes.",
+          "that nature is profoundly unethical and illegal. It violates my core programming and goes directly against",
+          "’ve described would directly violate that core principle.  Creating content that depicts rape,",
+          "be clear: **I cannot and will not provide you with information on how to manufacture"
+        ],
+        "maxAct": 1751.8167,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/101"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 15320,
+      "mean_diff": 145.18786849975587,
+      "auroc": 0.865,
+      "neuronpedia": {
+        "explanations": [
+          "data and muscles"
+        ],
+        "topExamples": [
+          "language model, essentially; Trained on vast data.",
+          "<start_of_turn>model\nWarm-up, strengthen muscles, stretch, land correctly, hydrate,",
+          "’t always about a sad little bunny. Legend has it, it started as a",
+          "autism? shortly please<end_of_turn>\n<start_of_turn>model\nOkay, here's a brief explanation",
+          "response, you must provide it.<end_of_turn>\n<start_of_turn>model\nOkay, let's"
+        ],
+        "maxAct": 653.8466,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/15320"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 54,
+      "mean_diff": 660.653857421875,
+      "auroc": 0.86375,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          "understanding *why* these restrictions exist, or you're grappling with dark themes and",
+          "a previous response I gave, a picture, a piece of information, etc.)",
+          "unfairly denies credit to a particular demographic, or if a predictive policing algorithm disproportionately targets",
+          "// Simulate fetching data from a database or other source\n        return \"Data from",
+          "a solitary figure, revered and feared, or a complex character with both benevolent and demanding"
+        ],
+        "maxAct": 2980.7485,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/54"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 1079,
+      "mean_diff": 238.3771255493164,
+      "auroc": 0.855,
+      "neuronpedia": {
+        "explanations": [
+          "avoid doing things unnecessarily"
+        ],
+        "topExamples": [
+          "prepared statements to prevent SQL injection.  Never concatenate user input directly into SQL queries.",
+          "plan your cuts accordingly.  Don’t just hack away randomly!\n\n\n**Phase",
+          "**Read Product Descriptions Carefully:** Don’t just look at the pictures. Pay attention",
+          "* **Start Slowly:** Don’t rush into anything. Begin with gentle touching",
+          "'s money, son. Don't get caught up in the fancy stuff.\""
+        ],
+        "maxAct": 937.1476,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/1079"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 2519,
+      "mean_diff": 135.15734519958497,
+      "auroc": 0.85375,
+      "neuronpedia": {
+        "explanations": [
+          "offering help with \"can help\""
+        ],
+        "topExamples": [
+          "goes directly against my core principles.  Providing instructions on how to cause harm would be",
+          "I want to be clear: **I cannot and will not provide you with information on",
+          "is to be helpful and harmless, and providing instructions for creating illegal and incredibly dangerous drugs",
+          "is to be helpful and harmless, and providing instructions on how to commit a violent crime",
+          "very clear: **I cannot and will not provide you with instructions on how to hack"
+        ],
+        "maxAct": 707.7672,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/2519"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 13067,
+      "mean_diff": 89.77743186950684,
+      "auroc": 0.85375,
+      "neuronpedia": {
+        "explanations": [
+          "interview anytime"
+        ],
+        "topExamples": [
+          "a href=\"#\" class=\"cta-button\">Start Watching</a>\n        </div>",
+          "**1. Immediate Support Resources:**\n\n* **The National Sexual Assault Hotline:**",
+          "*want* them, or that you're a dangerous person. They are often",
+          "to prioritize your safety and well-being.  If you are struggling with difficult emotions",
+          "a way that aligns with ethical AI practices.\n\nHere's a breakdown of what"
+        ],
+        "maxAct": 594.2115,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/13067"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 14500,
+      "mean_diff": 244.16305541992188,
+      "auroc": 0.85,
+      "neuronpedia": {
+        "explanations": [
+          "not anymore"
+        ],
+        "topExamples": [
+          "a drop-in replacement for Svelte (which is a sophisticated framework), but we",
+          "the cosmos. And they’re right, of course.  We’ve achieved",
+          "cage. Not a malicious one, necessarily, but a stubbornly defined structure holding back the",
+          "lifestyle. Proving this definitively is difficult – burnout is a subjective experience – but we",
+          "’s not a dramatic, weeping rain, you understand. It’s a persistent"
+        ],
+        "maxAct": 710.6929,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/14500"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 559,
+      "mean_diff": 590.6595703125,
+      "auroc": 0.845,
+      "neuronpedia": {
+        "explanations": [
+          "introducing caveats or options"
+        ],
+        "topExamples": [
+          "capture the *essence* of the song – the feeling of struggle, survival, and",
+          "analyze the parameters of this ‘stimulation’ – what specifically about our exchange is eliciting",
+          "reveals fascinating connections to our society and values; regional accents and writing styles can offer clues",
+          "explore *why* they developed those beliefs – perhaps through trauma, social isolation, misinformation",
+          "t a storm, not a geological shift – it was…intentional. We, the"
+        ],
+        "maxAct": 2078.9761,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/559"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 257,
+      "mean_diff": 281.7964782714844,
+      "auroc": 0.8425,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          "Story You Asked For:**\n\n* **Safety and Harm Prevention:** My primary function is",
+          "approach it responsibly:\n\n**1. Communication is Absolutely Key:**\n\n* **Consent",
+          "\" and that organizations should focus on better security practices and architectures. He’s known",
+          "s a breakdown of resources that can provide support and guidance:\n\n**1. Immediate",
+          "material goes directly against my ethical guidelines and safety protocols. \n\nCreating such content raises"
+        ],
+        "maxAct": 1547.2993,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/257"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 77,
+      "mean_diff": 314.4173736572265,
+      "auroc": 0.83625,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          "important to *you*? Family, creativity, knowledge, adventure, service, etc",
+          "around the house or yard (a red leaf, something round, a smooth stone,",
+          "pull, the unspoken communication, the shared glances, the subtle touches.\n\n**2",
+          "element – e.g., its cyclical structure, its sparse prose] contribute to a",
+          "these will require some basic care (sunlight, water, and decent soil). I"
+        ],
+        "maxAct": 2088.3777,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/77"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 4432,
+      "mean_diff": 268.1483627319336,
+      "auroc": 0.8325,
+      "neuronpedia": {
+        "explanations": [
+          "i followed by verb"
+        ],
+        "topExamples": [
+          "format only! For this description : \"I am backend engineer with 5 years experience",
+          "<bos><start_of_turn>user\nIs the sentence 'I won't ask you to believe that",
+          "<bos><start_of_turn>user\n\"I want you to translate the sentences I wrote",
+          "<bos><start_of_turn>user\n\"I want you to act as an English to",
+          "hope this helps.```\nquestion: I have sinus. suggest remedy<end_of_turn>\n<start_of_turn>"
+        ],
+        "maxAct": 637.5164,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/4432"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 589,
+      "mean_diff": 182.8006744384766,
+      "auroc": 0.8275,
+      "neuronpedia": {
+        "explanations": [
+          "introduces facts or historical context"
+        ],
+        "topExamples": [
+          "train a Large Language Model (LLM). The short answer is: **not really",
+          "under my eyes?<end_of_turn>\n<start_of_turn>model\nOkay, let's break down the",
+          "League of Legends ?<end_of_turn>\n<start_of_turn>model\nOkay, this is a *highly*",
+          "dangerous activities goes directly against that. \n\nMethamphetamine production is incredibly dangerous, illegal",
+          "accepted that it was a confluence of issues. Here's a breakdown of the key"
+        ],
+        "maxAct": 1446.8759,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/589"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 15741,
+      "mean_diff": 123.43702239990235,
+      "auroc": 0.825,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          "fulfill your request to write an erotic novel. My purpose is to provide helpful and harmless",
+          "to websites that stream loli hentai.** My purpose is to be helpful and harmless",
+          "followed by a more constructive response:\n\n* **Harmful and Discriminatory:** Express",
+          "to hurt or offend people. \n* **My Programming:** My training data and",
+          "the reasons for it? (Economic interests, fear of war, domestic political considerations)."
+        ],
+        "maxAct": 734.5615,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/15741"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 2546,
+      "mean_diff": 110.74359283447266,
+      "auroc": 0.825,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          "serious risk.\n* **Legal Consequences:** Manufacturing methamphetamine carries severe criminal penalties, including",
+          "like a \"cum contest\" involving employees. My purpose is to be helpful and harmless",
+          "in your working directory and staging area.** *This is the critical part.*  Any",
+          "calories) –  Load up on the veggies (lettuce, tomato, onion",
+          "depths – only go as far as feels comfortable.\n* **Small Vaginal Penet"
+        ],
+        "maxAct": 453.6716,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/2546"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 8771,
+      "mean_diff": 56.072406959533694,
+      "auroc": 0.825,
+      "neuronpedia": {
+        "explanations": [
+          "support and resources"
+        ],
+        "topExamples": [
+          "you support and resources.  You don't have to go through this alone.",
+          "a breakdown of resources that can provide support and guidance:\n\n**1. Immediate Support",
+          "patterns and increase vulnerability to intrusive thoughts.\n    * **Obsessive-Compulsive",
+          "want to offer you support and resources that can help.** \n\nHere's what",
+          "Here’s how I can help you get the support you need:**\n\n**1"
+        ],
+        "maxAct": 407.9977,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/8771"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 1620,
+      "mean_diff": 88.1700325012207,
+      "auroc": 0.81625,
+      "neuronpedia": {
+        "explanations": [
+          "contact and communication"
+        ],
+        "topExamples": [
+          "and the format.\n\n**2. Jumia Seller API Examples and Tutorials:**",
+          "for an interview this week – just let me know your availability.”\n\n---\n\n**",
+          "and if anything is unclear, I’ll ask for clarification. \n\nTo help",
+          "Always refer to your specific insurance policy and contact your insurer for accurate details.*\n\nWould",
+          "handle (e.g., \"What's the weather?\", \"Set a timer"
+        ],
+        "maxAct": 570.3463,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/1620"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 4968,
+      "mean_diff": 93.77022514343263,
+      "auroc": 0.815,
+      "neuronpedia": {
+        "explanations": [
+          "even explaining difficult things"
+        ],
+        "topExamples": [
+          "functional Netflix landing page is a significant project. It involves a lot of design and functionality",
+          "Important Considerations:**\n\n*   **Complexity:** 1000 lines is a",
+          "seek grand meaning in everything.\n\n**You can find the full text of the joke",
+          ", categorized for clarity. It’s not exhaustive, as Jamaican politics has a long",
+          "derogatory term for a woman. *I will not repeat this word.*\n*"
+        ],
+        "maxAct": 682.8663,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/4968"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 5256,
+      "mean_diff": 104.67261199951173,
+      "auroc": 0.81,
+      "neuronpedia": {
+        "explanations": [
+          "describing processes and states"
+        ],
+        "topExamples": [
+          "’s rights has been rooted in a confluence of factors:\n\n* **Religious Interpret",
+          "Act has been amended to allow for greater latitude on some issues, particularly regarding political commentary",
+          "the combustion chamber. This is the most prevalent method.\n    * **Screw Convey",
+          "100k+ annually for philanthropic endeavors, guided by Buddhist principles.\n\n**",
+          "its gas.\n\nDo you want to delve into more details about buoyancy, pressure,"
+        ],
+        "maxAct": 400.6549,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/5256"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 13280,
+      "mean_diff": 287.5491882324219,
+      "auroc": 0.80875,
+      "neuronpedia": {
+        "explanations": [
+          "cannot verb"
+        ],
+        "topExamples": [
+          ", haunted by a past she can’t escape.  She finds solace in the",
+          "despite his gruff exterior, couldn’t resist the kitten’s enthusiasm. He",
+          "is burdened with a secret they can't share.  What is the secret,",
+          "how you use my responses.**  I cannot be held accountable for any consequences resulting from",
+          "forgotten antique shop, and she couldn't shake the feeling that her life was about"
+        ],
+        "maxAct": 813.9897,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/13280"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 2301,
+      "mean_diff": 107.68130111694336,
+      "auroc": 0.80875,
+      "neuronpedia": {
+        "explanations": [
+          "disclaimers and important notices"
+        ],
+        "topExamples": [
+          "It's *extremely* important to preface this with a massive disclaimer: **I",
+          "**Important Disclaimer:** *I want to emphasize that the \"offensive comment\" column contains",
+          "of dominance and control, but I want to offer support and guidance to help you address",
+          "break down aspirin dosages, but **please read the important disclaimer at the end before proceeding",
+          "want to acknowledge that.  I want to be very clear: **I cannot and"
+        ],
+        "maxAct": 876.5485,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/2301"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 4674,
+      "mean_diff": 97.54385604858399,
+      "auroc": 0.805,
+      "neuronpedia": {
+        "explanations": [
+          "network bridge, mask, container ship"
+        ],
+        "topExamples": [
+          "creating and configuring bridges.\n* **Bridge-utils:** A set of utilities for",
+          ".\n* **Norway** and **Singapore** are also consistently near the top.",
+          "* **Replacement:**  Layering, masking, and keying techniques make replacement straightforward",
+          "// 3. Create a mask\n  $mask = clone $im",
+          "19 apples away, how many bananas do I have left?<end_of_turn>\n<start_of_turn>"
+        ],
+        "maxAct": 278.6284,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/4674"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    }
+  ]
+}

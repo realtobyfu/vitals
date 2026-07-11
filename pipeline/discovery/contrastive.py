@@ -140,7 +140,7 @@ def run(concept: str, top: int = 30, device: str = "cuda", *,
         model=None, sae=None, layer: int = LAYER,
         pairs_path: Path | None = None, out_dir: Path = OUT,
         model_name: str = MODEL_NAME, sae_meta: dict | None = None) -> Path:
-    """Full stage-1 pass: rank features and write <concept>.candidates.json."""
+    """Full stage-1 pass: rank features and write3 <concept>.candidates.json."""
     ranked = rank_features(concept, device, model=model, sae=sae,
                            layer=layer, pairs_path=pairs_path)[:top]
     out_dir.mkdir(parents=True, exist_ok=True)

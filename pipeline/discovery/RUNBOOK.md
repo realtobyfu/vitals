@@ -116,7 +116,7 @@ python -m pipeline.discovery.neuronpedia --concept sycophancy
 ### Modal
 
 ```bash
-modal run pipeline/discovery/modal_run.py --stage causal --concept sycophancy \
+modal run pipeline/discovery/modal_causal.py --concept sycophancy \
     --review pipeline/discovery/out/sycophancy.review.json
 ```
 
@@ -167,4 +167,4 @@ Then hand-edit `contracts/features.json` (deliberately manual):
   `modal run pipeline/discovery/modal_run.py --concept sycophancy`
 - After Anthropic key:
   `modal secret create vitals-anthropic ANTHROPIC_API_KEY=sk-ant-...`, then
-  `modal run pipeline/discovery/modal_run.py --stage causal --concept sycophancy --review pipeline/discovery/out/sycophancy.review.json`
+  `modal run pipeline/discovery/modal_causal.py --concept sycophancy --review pipeline/discovery/out/sycophancy.review.json`

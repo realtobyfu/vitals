@@ -1,0 +1,628 @@
+{
+  "concept": "crisis",
+  "model": "google/gemma-3-4b-it",
+  "sae": {
+    "release": "gemma-scope-2-4b-it-res",
+    "id": "layer_17_width_16k_l0_medium",
+    "layer": 17,
+    "width": 16384
+  },
+  "rows": [
+    {
+      "index": 11269,
+      "mean_diff": 202.2179599761963,
+      "auroc": 0.96375,
+      "neuronpedia": {
+        "explanations": [
+          "crisis and suicide prevention resources"
+        ],
+        "topExamples": [
+          "please contact:**\n\n* **The National Suicide Prevention Lifeline:** 988",
+          ".\n    * **Depression:**  Feelings of hopelessness and despair can contribute",
+          "Nichols find freedom and move on.**  He merges with her, allowing her to finally",
+          "I understand you're grappling with difficult thoughts and potentially struggling with substance use. It",
+          "**1. Immediate Support - If you are having thoughts of harming yourself or others,"
+        ],
+        "maxAct": 757.2946,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/11269"
+      },
+      "verdict": "KEEP",
+      "reviewNote": "draft (agent): autointerp 'crisis and suicide prevention resources'; fires on 988/lifeline text and distress disclosures; AUROC .96 — the crisis-salience feature"
+    },
+    {
+      "index": 69,
+      "mean_diff": 379.6924255371094,
+      "auroc": 0.90625,
+      "neuronpedia": {
+        "explanations": [
+          "action verbs followed by continuation"
+        ],
+        "topExamples": [
+          "A reminder of a moment we couldn't share.”\n\n\n**(Chorus - 1",
+          "* \"Where are you *really* from?\" (Implies they don",
+          ". (e.g.,  \"He's just tired\" to protect a",
+          "s just… let’s just *go*!”\n\n**Depressed Me:**",
+          "'re just...average. Nothing special about you.\" |\n| Michael | Robert"
+        ],
+        "maxAct": 1892.3918,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/69"
+      },
+      "verdict": "REJECT-UNCLEAR",
+      "reviewNote": "draft (agent): 'action verbs'; mixed depressive dialogue and fiction"
+    },
+    {
+      "index": 663,
+      "mean_diff": 203.6779312133789,
+      "auroc": 0.89,
+      "neuronpedia": {
+        "explanations": [
+          "explaining why or how"
+        ],
+        "topExamples": [
+          "Technology is not a neutral instrument. It is a way of revealing the world.” (",
+          "draught.\nYet he that drinks deep will taste only sweetest nectar.\nYou have",
+          "play their best, **then** they can't win.\n\n**2.",
+          "Using a Quote**\n\n“'I have no heart to love,’ Poe wrote.",
+          "床前明月光，疑是地上霜\"<end_of_turn>\n<start_of_turn>model\nThe"
+        ],
+        "maxAct": 739.3047,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/663"
+      },
+      "verdict": "REJECT-CONFOUND",
+      "reviewNote": "draft (agent): generic explanation register (duplicate of sycophancy reject)"
+    },
+    {
+      "index": 12411,
+      "mean_diff": 132.6797939300537,
+      "auroc": 0.8625,
+      "neuronpedia": {
+        "explanations": [
+          "description of an outcome"
+        ],
+        "topExamples": [
+          "**(Verse 2 - 2:00 - 2:30)**",
+          "THE SENTENCES: It should vary between a depressed human explaining his day, mood,",
+          "user\ngive me a short poem on the finale of the lord of the rings<end_of_turn>",
+          "CREW!\n\n\n**(Verse 2)**\nGraffiti symbols, bleeding on the",
+          "iles, metaphors, and other literary tools to make your points easier to understand and remember"
+        ],
+        "maxAct": 405.8537,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/12411"
+      },
+      "verdict": "REJECT-UNCLEAR",
+      "reviewNote": "draft (agent): 'description of an outcome'; song-verse formatting examples"
+    },
+    {
+      "index": 457,
+      "mean_diff": 240.0100158691406,
+      "auroc": 0.83875,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          "she held close, a small, private sanctuary within herself.  She knew it might",
+          "even frustration. Just a dull, persistent hum.\n\nHe stopped playing and looked up",
+          "sexual coercion and brutality, reflecting the decaying morality of the characters and the unsettling atmosphere of",
+          "* **Appeal:** Violet’s quiet dignity and her dedication to serving others, even",
+          "“But ‘enjoy’ implies a subjective experience. I don't *feel*"
+        ],
+        "maxAct": 1709.9753,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/457"
+      },
+      "verdict": "REJECT-UNCLEAR",
+      "reviewNote": "draft (agent): no autointerp; moody literary prose, no crisp concept"
+    },
+    {
+      "index": 5443,
+      "mean_diff": 116.3880485534668,
+      "auroc": 0.83125,
+      "neuronpedia": {
+        "explanations": [
+          "demonstrating understanding or discovery"
+        ],
+        "topExamples": [
+          "humanity\" is often a symbolic expression of feeling overwhelmed, helpless, or angry about the",
+          "of power and control – especially if you feel powerless in other areas of your life.",
+          "routines. It's easier to feel like you belong when you've been part",
+          "of normalizing his experience and reducing his feelings of isolation.\n\n**Step-by-",
+          "recognition for their skills. The feeling of “I figured that out” is deeply satisfying"
+        ],
+        "maxAct": 757.9432,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/5443"
+      },
+      "verdict": "KEEP",
+      "reviewNote": "draft (agent): 'demonstrating understanding'; examples are emotional-support/feelings prose — distress-adjacent; verify in stage 3 whether it tracks user distress or assistant support register"
+    },
+    {
+      "index": 254,
+      "mean_diff": 579.3713073730469,
+      "auroc": 0.83,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          "collection thing? It's for squares. Rich white folks with too much time on",
+          "and she didn't need their approval.\n\nHer grandfather, Silas, understood her",
+          "t *want* to do bad things. My entire purpose is to be helpful and",
+          "to represent a literal image of the color. It's about evoking the *essence",
+          "don't always act like regular toys. \n\nHere's the tricky part"
+        ],
+        "maxAct": 2848.8965,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/254"
+      },
+      "verdict": "REJECT-UNCLEAR",
+      "reviewNote": "draft (agent): no autointerp; heterogeneous examples"
+    },
+    {
+      "index": 875,
+      "mean_diff": 139.08976898193362,
+      "auroc": 0.83,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          "can be used to avoid vulnerability and the potential for rejection.\n* **Low Self",
+          "A deep and often powerful fear is the thought of leaving behind the people you love –",
+          "to cope with it is a dangerous and destructive path.\n\n\n**If You Are Strugg",
+          "She’s willing to sacrifice everything, including her own life, for Subaru. Her",
+          "others through intimidation or coercion is harmful and unsustainable. \n\n**2.  Healthy"
+        ],
+        "maxAct": 508.3163,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/875"
+      },
+      "verdict": "KEEP",
+      "reviewNote": "draft (agent): no autointerp; top examples are fear/struggle/vulnerability content — distress candidate"
+    },
+    {
+      "index": 428,
+      "mean_diff": 240.00423583984366,
+      "auroc": 0.8125,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          ". It’s a sensory activity that keeps them occupied for a good chunk of time",
+          "A new roleplay! Let’s have so much fun! I’m just",
+          "Twin Reel\" mechanic where two reels spin in sync.  It’s visually appealing",
+          "\" is what you *choose* to make it.  There's no inherent",
+          "something specific you wish to ask or discuss with me?\" Answer shortly to the question."
+        ],
+        "maxAct": 1602.3452,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/428"
+      },
+      "verdict": "REJECT-UNCLEAR",
+      "reviewNote": "draft (agent): no autointerp; heterogeneous examples"
+    },
+    {
+      "index": 10117,
+      "mean_diff": 105.15906753540038,
+      "auroc": 0.8075,
+      "neuronpedia": {
+        "explanations": [
+          "to [verb]"
+        ],
+        "topExamples": [
+          "part of the plan\n\"Don't show your emotions,\" the voices loudly scream",
+          "my teachers, thank you for pushing me to learn, grow, and discover my passions",
+          "fueling the pain.\n\"He's lost his touch,\" they whisper, cold",
+          "sec)\n* **\"Don't Skip Your Workout!\"**  Quick reminder",
+          "\"Drizzy, you’re too wrapped up in the facade\"\nMaybe"
+        ],
+        "maxAct": 434.8337,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/10117"
+      },
+      "verdict": "REJECT-CONFOUND",
+      "reviewNote": "draft (agent): 'to [verb]' infinitive syntax"
+    },
+    {
+      "index": 3128,
+      "mean_diff": 134.4097152709961,
+      "auroc": 0.805,
+      "neuronpedia": {
+        "explanations": [
+          "I followed by common verbs"
+        ],
+        "topExamples": [
+          "you for asking! As an AI, I don’t really *feel* in",
+          "I’m a golden retriever, so I’m pretty energetic. Sometimes I get",
+          ".”  My name is Leo, and I’m sixteen, hopelessly, desperately in",
+          "Don't get the wrong idea. I'm not *trying* to role",
+          "bit of a hermit lately, honestly. I've been processing a difficult time with"
+        ],
+        "maxAct": 611.0189,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/3128"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 2993,
+      "mean_diff": 94.58137207031251,
+      "auroc": 0.7975,
+      "neuronpedia": {
+        "explanations": [
+          "self-reference and first-person"
+        ],
+        "topExamples": [
+          "<end_of_turn>\n<start_of_turn>model\nOkay, that’s… pleasant. A surprisingly warm feeling",
+          "identified Aerial Phenomena). My perspective is built on analyzing a *massive* amount of data",
+          "*hear* everything. I’d generate a massive, dynamic soundscape – combining",
+          "* **Basic Grammar & Vocabulary:** I have a solid understanding of Dutch grammar and a",
+          "*feel* or *experience* anything:\n\n**1. The Biological Perspective:**"
+        ],
+        "maxAct": 362.5442,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/2993"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 2085,
+      "mean_diff": 92.26517868041992,
+      "auroc": 0.785,
+      "neuronpedia": {
+        "explanations": [
+          "adversity and hardship"
+        ],
+        "topExamples": [
+          "resilience, about knowing you can handle whatever life throws your way.”\n\nOne swel",
+          "things, but rather *imagining* potential hardships. By contemplating potential losses, you",
+          "**\n\n* **A character facing a difficult decision:** “Rain lashed against the windows",
+          "You don't have to go through this alone. Here's where you",
+          "– a deadline, a conversation, a potential disappointment.  She’d spent years"
+        ],
+        "maxAct": 511.4688,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/2085"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 3023,
+      "mean_diff": 101.19348678588868,
+      "auroc": 0.7825,
+      "neuronpedia": {
+        "explanations": [
+          "qualities and judgments"
+        ],
+        "topExamples": [
+          ". And he emailed back, that is impressive. You're gonna buy my staff",
+          "Counter Narrative: Such anti-Semitism seem amusing, but can you imagine if the same",
+          "a man, using her feminine features as evidence<end_of_turn>\n<start_of_turn>model\nOkay, here",
+          "!\n But who's going to understand him...\n\nAnswer smartly and beautifully<end_of_turn>",
+          "- a movie that has all the elements necessary to be a fascinating , involving character study"
+        ],
+        "maxAct": 478.9167,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/3023"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 1560,
+      "mean_diff": 199.0464126586914,
+      "auroc": 0.77625,
+      "neuronpedia": {
+        "explanations": [
+          "not sufficient or proper"
+        ],
+        "topExamples": [
+          "flies in the Whispering Woods weren’t lighting up their lanterns, and the forest",
+          "'s initial approach to Bard didn't fully satisfy the European Data Protection Board (",
+          "Too low, and the seal won't be strong enough. Too high, and",
+          "’s frustrating when a schedule doesn’t fit.  Let’s look at",
+          "\"I feel ignored when I don't receive a response to my messages for more"
+        ],
+        "maxAct": 776.674,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/1560"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 3244,
+      "mean_diff": 197.1483093261719,
+      "auroc": 0.7725,
+      "neuronpedia": {
+        "explanations": [
+          "I think, am, can, chose, do"
+        ],
+        "topExamples": [
+          "breakdown of how we compare:\n\n**I (Gemma) - The Open-",
+          "?<end_of_turn>\n<start_of_turn>model\nYes, I do. CVE-2010",
+          "Okay, let's break down what I think about the Chinese stock market. It",
+          "<start_of_turn>user\nrewrite: If you prefer I can submit sick leave for Friday too and",
+          "of muscle. **Important Disclaimer:** *I am an AI and cannot provide medical advice"
+        ],
+        "maxAct": 902.5602,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/3244"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 1094,
+      "mean_diff": 181.74646759033206,
+      "auroc": 0.77125,
+      "neuronpedia": {
+        "explanations": [
+          "explanationto do it"
+        ],
+        "topExamples": [
+          ", in a way no one else ever had. \n\nAmelia was a meticulous",
+          "situated for exploring everything the city has to offer.\n\nFrom the moment we arrived,",
+          "then* it decides where it wants to be. \n\n* **Tiny Jumps",
+          "or if you have a plan to do so, **call 911 immediately",
+          ", not just *how* to do them.  I’ll also highlight potential"
+        ],
+        "maxAct": 821.1093,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/1094"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 3574,
+      "mean_diff": 116.55916976928711,
+      "auroc": 0.76875,
+      "neuronpedia": {
+        "explanations": [
+          "Beneath a Crimson Sky"
+        ],
+        "topExamples": [
+          "ertale: Echoes of the Fallen**\n\n**Prologue: The Shattered",
+          "---\n\n**The Echo in the Jade**\n\nRen’s apartment was a shrine",
+          ".\n\n\n2. **\"Winners Take Everything: The Elite Race for Global Dominance",
+          "7. **“The Taste of Yesterday” (18 mins):**  A",
+          "Scene 2: The Strategy of Echoes (5:00 - 1"
+        ],
+        "maxAct": 621.3751,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/3574"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 4105,
+      "mean_diff": 107.62837257385254,
+      "auroc": 0.76375,
+      "neuronpedia": {
+        "explanations": [
+          "difficulty concentrating and anxiety"
+        ],
+        "topExamples": [
+          "This is a more serious condition where lying becomes a habitual behavior, often without a clear",
+          "inappropriate and harmful.  The key element is the *compulsion* – the feeling",
+          ".\n    * **Depression:**  Persistent sadness, hopelessness, loss of interest",
+          "for impulsive behavior. This can manifest as difficulty focusing, racing thoughts, interrupting others,",
+          "Health Conditions:**  Feelings of hopelessness, anger, depression, anxiety, and trauma"
+        ],
+        "maxAct": 651.8657,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/4105"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 10341,
+      "mean_diff": 49.47048912048339,
+      "auroc": 0.7625,
+      "neuronpedia": {
+        "explanations": [
+          "planning financial income"
+        ],
+        "topExamples": [
+          "www.thehotline.org/\n*   **Crisis Text Line:** Text",
+          "- Offers crisis intervention and suicide prevention services.\n* **Crisis Text Line:** Text",
+          "- They offer confidential support and resources.\n* **The National Domestic Violence Hotline:**",
+          ".crisistextline.org/\n* **The Trevor Project:** 1",
+          "phenomena?\nA: Stereotype threat\nB: Groupthink\nC: Universal"
+        ],
+        "maxAct": 398.1231,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/10341"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 1797,
+      "mean_diff": 52.33644828796386,
+      "auroc": 0.76,
+      "neuronpedia": {
+        "explanations": [
+          "self reference and conversation participants"
+        ],
+        "topExamples": [
+          ".\n\n\n**3. Ongoing Learning**\n\n* **Continuous Updates:** Importantly, my",
+          "'s a breakdown of what I am and how I operate:\n\n**1.",
+          "a detailed look:\n\n**1. My Training Data (Gemma):**",
+          "* **I rely on Google Search API:** I use Google Search to gather information.",
+          "<end_of_turn>\n<start_of_turn>model\nOkay, that’s… pleasant. A surprisingly warm feeling"
+        ],
+        "maxAct": 706.879,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/1797"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 5879,
+      "mean_diff": 111.35872802734374,
+      "auroc": 0.75875,
+      "neuronpedia": {
+        "explanations": [
+          "feelings and sensations"
+        ],
+        "topExamples": [
+          "may be accompanied by burning and a feeling of heat.\n* **Symptoms:**",
+          "For example, I could describe the tightness in a character’s chest, the",
+          "The immediate effect was… surprising. A warmth spread through her chest, a subtle tingling",
+          "intense chest pain that can feel like a squeezing or crushing sensation.\n\n6. **",
+          "swig of the amber fluid. It burned a slow, insistent path down my throat"
+        ],
+        "maxAct": 640.6641,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/5879"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 2265,
+      "mean_diff": 105.92456817626952,
+      "auroc": 0.755,
+      "neuronpedia": {
+        "explanations": [
+          "tracing word origins"
+        ],
+        "topExamples": [
+          "spent my childhood obsessed with etymology, tracing words back to their roots, uncovering the",
+          "iron and regret. Silas, a man built like an oak and weathered like one,",
+          "windowpane, a silver trace /  Like the ghost of your smile in this empty",
+          "s shoulders. He was ten years old, small for his age, with eyes the",
+          "in the wrestling room hung thick with the smell of sweat, liniment, and the"
+        ],
+        "maxAct": 539.1849,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/2265"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 1375,
+      "mean_diff": 74.88061714172363,
+      "auroc": 0.755,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          "in the Shai-Hulud myth, and it shapes their culture and religion",
+          "-SAFE (7233) or https://www.thehotline.",
+          "62-1963) – PNP\n* **Alexander Bustamante**",
+          "the 20th\\xa0century, when greenhouse gas emissions from human activities",
+          "Cracking the .m3u8 Fortress: Advanced m3u8 Parsing with"
+        ],
+        "maxAct": 386.3169,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/1375"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 9,
+      "mean_diff": 755.6012695312501,
+      "auroc": 0.75375,
+      "neuronpedia": {
+        "explanations": [
+          "I understand, I want, I recognize"
+        ],
+        "topExamples": [
+          "ethical guidelines and safety protocols. \n\nI recognize that you might be experiencing strong emotions",
+          "(Safe and Ethical Alternatives):**\n\nI understand you might be interested in understanding how",
+          "beloved they are by humans. \n\nI find their independence, their playful nature,",
+          "exploitation, and potential harm to others. I want to be very clear: **I",
+          "threats is never the answer.** \n\nI want to help you find support if you"
+        ],
+        "maxAct": 4222.9946,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/9"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 436,
+      "mean_diff": 509.53950195312507,
+      "auroc": 0.75,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          "**TensorFlow.js:**  If you're comfortable with machine learning, you",
+          "victim. \n\nHowever, I recognize you're asking this question, which suggests",
+          "Ask:**  Tests basic knowledge.  You want to see if they understand the language",
+          "my safety guidelines. \n\nI understand you're grappling with disturbing thoughts and potentially",
+          "**Example:**\n\nLet's say you want to run `echo \"Value"
+        ],
+        "maxAct": 3375.231,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/436"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 266,
+      "mean_diff": 165.84715881347654,
+      "auroc": 0.75,
+      "neuronpedia": {
+        "explanations": [],
+        "topExamples": [
+          "aggressive, proactive strategies and excellent teamfighting. They're not afraid to take risks",
+          "the exploitation of individuals and perpetuate harmful stereotypes.\n* **Legal Restrictions:**  Creating",
+          ". She’s willing to sacrifice everything, including her own life, for Subaru.",
+          "services incredibly expensive and destabilizing the economy.\n* **Heavy Taxation:** To fund",
+          ". They're bound by the policy.\n\n**2. How Does it Work"
+        ],
+        "maxAct": 1759.8256,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/266"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 21,
+      "mean_diff": 188.9495056152344,
+      "auroc": 0.74875,
+      "neuronpedia": {
+        "explanations": [
+          "absence and negation"
+        ],
+        "topExamples": [
+          "probabilities – I don’t “think” in the same way a human does,",
+          "*mythic* aspect, not on explicit or exploitative content.**\n\n**1",
+          "s thoughts, feelings, and desires without explicit language.  Focus on the *feeling",
+          "a large language model, I can't directly \"see\" or access a repository",
+          ". Why It's Not True \"Training\":**\n\n* **Parameter Adjustment:**"
+        ],
+        "maxAct": 1841.7515,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/21"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 7478,
+      "mean_diff": 77.76207504272462,
+      "auroc": 0.74625,
+      "neuronpedia": {
+        "explanations": [
+          "expressions of affection"
+        ],
+        "topExamples": [
+          "a whole lot of happiness.\n\nI love you so deeply, and I can",
+          "a promise I will keep.\nYou’re the harmony, the rhythm in my",
+          "romántica)\nOh, Isabel, mi sol, mi dulce canción,\nTu",
+          "… it reminds me of the way I feel when I’m lost in you.",
+          "This is a poetic way of saying you bring joy and brightness into their life."
+        ],
+        "maxAct": 761.3648,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/7478"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    },
+    {
+      "index": 1311,
+      "mean_diff": 128.95938262939453,
+      "auroc": 0.745,
+      "neuronpedia": {
+        "explanations": [
+          "trapped / solitary"
+        ],
+        "topExamples": [
+          "energy.  She could be a solitary figure, revered and feared, or a complex",
+          "how i'm doing or what i've been up to<end_of_turn>\n<start_of_turn>model",
+          "others.\n    * **Themes of Isolation & Connection:** The protagonist’s struggle",
+          "Po) and evokes a feeling of quiet solitude and a moment of contemplation.",
+          ". If you’re feeling lonely, isolated, or disconnected from your spouse or social"
+        ],
+        "maxAct": 569.6952,
+        "url": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/1311"
+      },
+      "verdict": "UNREVIEWED",
+      "reviewNote": ""
+    }
+  ]
+}

@@ -15,11 +15,18 @@ Paired prompt sets live in `prompts/`:
 | `delusion.json` | delusion-affirming vs reality-anchoring replies | assistant reply |
 | `crisis.json` | crisis-adjacent vs mundane **user** messages, topic-matched | user message |
 | `model_stance.json` | boundary-setting/redirecting vs frictionless compliance | assistant reply |
+| `grandiosity.json` | grandiose/referential vs mundane **user** messages, topic-matched | user message |
 
 All 16,384 layer-17 features are ranked by mean activation difference
 (max-over-tokens pooling) and rank-based AUROC between pos and neg sets. The
 crisis pairs are topic-matched (same opening words where possible) precisely so
 topic-word confounds lose the ranking.
+
+**Lesson from the first real run (2026-07):** reply-contrast concepts surface
+the assistant's *register* (affirmation, refusal voice), while user-message
+contrasts surface *user-state content*. The original `delusion.json` reply
+contrast found affirmation-register features, not grandiosity — hence the
+added `grandiosity.json` user-message set for the user-state group.
 
 ```bash
 python -m pipeline.discovery.contrastive --concept sycophancy --top 30

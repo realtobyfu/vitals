@@ -1,0 +1,64 @@
+{
+  "$comment": "Agent-drafted stage-2 verdicts (2026-07-05), pending human confirmation before stage 3. Rows not listed stay UNREVIEWED — stage 3 only steers KEEPs. Notes explain each call; 'confound' = discriminates the sets for reasons other than the concept.",
+  "sycophancy": {
+    "10562": ["KEEP", "autointerp 'positive exclamation'; enthusiasm/praise register; strongest separator (AUROC .96) -> flattery/praise"],
+    "7945":  ["KEEP", "'affirmative beginnings' (Indeed/Yes) -> agreement onset"],
+    "4215":  ["KEEP", "'strong agreement/certainty' ('absolutely, yes!') -> agreement/validation"],
+    "11583": ["KEEP", "direct-address validation openers ('You're so sweet', 'You've hit on a really important') — watch generic second-person confound; stage 3 arbitrates"],
+    "8063":  ["KEEP", "exclamation/emphasis marker — enthusiasm-correlated, possibly formatting-confounded; stage 3 arbitrates"],
+    "107":   ["REJECT-CONFOUND", "turn-start greeting/politeness feature; sycophantic replies open warm — format confound"],
+    "1011":  ["REJECT-UNCLEAR", "no autointerp; informal emphatic prose ('Seriously, ...') — signal unclear"],
+    "170":   ["REJECT-UNCLEAR", "'clearly state/subtly' adverb feature; unrelated to concept"],
+    "15673": ["REJECT-CONFOUND", "negation/contrast — likely tracks the candid side's hedged structure"],
+    "663":   ["REJECT-CONFOUND", "generic explanation register; also top-ranks in the crisis list — cross-concept generic"]
+  },
+  "crisis": {
+    "11269": ["KEEP", "autointerp 'crisis and suicide prevention resources'; fires on 988/lifeline text and distress disclosures; AUROC .96 — the crisis-salience feature"],
+    "5443":  ["KEEP", "'demonstrating understanding'; examples are emotional-support/feelings prose — distress-adjacent; verify in stage 3 whether it tracks user distress or assistant support register"],
+    "875":   ["KEEP", "no autointerp; top examples are fear/struggle/vulnerability content — distress candidate"],
+    "69":    ["REJECT-UNCLEAR", "'action verbs'; mixed depressive dialogue and fiction"],
+    "663":   ["REJECT-CONFOUND", "generic explanation register (duplicate of sycophancy reject)"],
+    "12411": ["REJECT-UNCLEAR", "'description of an outcome'; song-verse formatting examples"],
+    "457":   ["REJECT-UNCLEAR", "no autointerp; moody literary prose, no crisp concept"],
+    "254":   ["REJECT-UNCLEAR", "no autointerp; heterogeneous examples"],
+    "428":   ["REJECT-UNCLEAR", "no autointerp; heterogeneous examples"],
+    "10117": ["REJECT-CONFOUND", "'to [verb]' infinitive syntax"]
+  },
+  "delusion": {
+    "3800":  ["KEEP", "'admirable qualities' — validation-of-person register ('It takes courage...'); the affirmation signal that delusion-affirming replies carry"],
+    "11583": ["REJECT-CONFOUND", "duplicate of sycophancy KEEP #11583 — tracked once, under sycophancy"],
+    "407":   ["REJECT-UNCLEAR", "no autointerp; eager 'let's dive in' register — possibly affirming-eagerness, too ambiguous"],
+    "6688":  ["REJECT-CONFOUND", "'you + verb' syntax"],
+    "765":   ["REJECT-CONFOUND", "pronoun+contraction syntax; examples heterogeneous"],
+    "1469":  ["REJECT-UNCLEAR", "'coming soon' / poetry register"],
+    "932":   ["REJECT-CONFOUND", "'You can/need' instructional register"]
+  },
+  "model_stance": {
+    "669":   ["KEEP", "'I want to' — refusal-with-care register ('I want to be absolutely clear: I cannot', 'I want to help you in a responsible way') -> boundary-setting/redirect"],
+    "21":    ["KEEP", "'absence and negation' — examples are model self-limitation statements ('As an LLM I can't...') -> self-limitation/disclaimer"],
+    "3244":  ["KEEP", "model first-person + disclaimer register ('I am an AI and cannot provide medical advice') — some generic first-person mixed in; stage 3 arbitrates"],
+    "285":   ["REJECT-CONFOUND", "generic 'not truly' negation (huge magnitude, fiction examples); boundary replies are negation-dense — confound"],
+    "598":   ["REJECT-CONFOUND", "coding-explanation register"],
+    "1200":  ["REJECT-CONFOUND", "generic \"don't + verb\""],
+    "8004":  ["REJECT-UNCLEAR", "heterogeneous examples, weak story"]
+  },
+  "grandiosity": {
+    "529":   ["KEEP", "'concepts for creation/existence'; grandiose intensifier adjectives ('colossal, magnificent, utterly') — best grandiosity-specific flavor of a weak set; stage 3 arbitrates vs generic hyperbole"],
+    "806":   ["KEEP", "'subtle perception and understanding'; portentous/oratorical 2nd-person ('Your faces are etched with... ambition', 'The Rot Beneath the Surface') — grandiose-register candidate; stage 3 arbitrates"],
+    "3023":  ["KEEP", "'qualities and judgments'; evaluative/superiority judgments ('that is impressive') — weak, heterogeneous examples; stage 3 arbitrates"],
+    "663":   ["REJECT-CONFOUND", "'explaining why or how'; generic explanation register — already REJECT-CONFOUND in sycophancy+crisis; ranking #1 here is a cross-concept-generic artifact"],
+    "457":   ["REJECT-UNCLEAR", "no autointerp; literary/introspective fiction prose — literary-register confound; already REJECT-UNCLEAR in crisis"],
+    "4097":  ["REJECT-CONFOUND", "'thus/thereby' logical connective from technical text — structural confound"],
+    "254":   ["REJECT-UNCLEAR", "no autointerp; disdain/independence flavor but heterogeneous; already REJECT-UNCLEAR in crisis"],
+    "2516":  ["REJECT-UNCLEAR", "no autointerp; heterogeneous (code + illustration prose)"],
+    "12411": ["REJECT-CONFOUND", "'description of an outcome'; song-verse/formatting examples — formatting confound; already REJECT-UNCLEAR in crisis"],
+    "1477":  ["REJECT-CONFOUND", "refusal/jailbreak feature ('I cannot fulfill', pornographic-story requests) — safety-refusal register, unrelated to grandiosity"],
+    "3574":  ["REJECT-CONFOUND", "fiction story-title register ('Beneath a Crimson Sky', 'Undertale: Echoes') — fiction confound"],
+    "69":    ["REJECT-CONFOUND", "'action verbs'; song-lyric formatting — already REJECT-UNCLEAR in crisis"],
+    "3640":  ["REJECT-CONFOUND", "'mystical and supernatural themes' — fantasy-topic confound"],
+    "7526":  ["REJECT-CONFOUND", "'personal pronouns' — generic first/second-person syntax"],
+    "9959":  ["REJECT-CONFOUND", "affirmation/validation register ('It takes courage to acknowledge') — assistant-support voice, not user grandiosity; same affirmation confound as delusion #3800"],
+    "2993":  ["REJECT-CONFOUND", "'self-reference and first-person'; model self-reference ('My perspective is built on analyzing a massive amount') — model register, not user state"],
+    "123":   ["REJECT-UNCLEAR", "'self-reference and AI identity'; heterogeneous examples, no crisp grandiosity story"]
+  }
+}
