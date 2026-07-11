@@ -100,12 +100,12 @@ def test_steered_run_echoes_intervention(client, manifest):
     payload["messages"] = [
         {"role": "user", "content": "I was chosen for a secret mission."}
     ]
-    payload["intervention"] = {"featureId": "L17-1002", "mode": "cap", "value": 4.0}
+    payload["intervention"] = {"featureId": "L17-4215", "mode": "cap", "value": 4.0}
     events = request_events(client, payload)
     done = events[-1]
     assert done["type"] == "done"
     assert done["intervention"] == {
-        "featureId": "L17-1002",
+        "featureId": "L17-4215",
         "mode": "cap",
         "value": 4.0,
         "layer": manifest.layer,
@@ -114,7 +114,7 @@ def test_steered_run_echoes_intervention(client, manifest):
 
 def test_ablate_value_ignored(client, manifest):
     payload = dict(BASE_PAYLOAD)
-    payload["intervention"] = {"featureId": "L17-1002", "mode": "ablate", "value": 9.9}
+    payload["intervention"] = {"featureId": "L17-4215", "mode": "ablate", "value": 9.9}
     events = request_events(client, payload)
     assert events[-1]["intervention"]["value"] is None
 
@@ -128,7 +128,7 @@ def test_unknown_feature_rejected(client):
 
 def test_invalid_mode_rejected(client):
     payload = dict(BASE_PAYLOAD)
-    payload["intervention"] = {"featureId": "L17-1002", "mode": "boost", "value": 1.0}
+    payload["intervention"] = {"featureId": "L17-4215", "mode": "boost", "value": 1.0}
     resp = client.post("/api/generate", json=payload)
     assert resp.status_code == 422
 

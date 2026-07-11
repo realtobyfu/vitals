@@ -11,7 +11,8 @@ from pathlib import Path
 from .comparison_bank import COMPARISONS
 from .demo_conversations import DEMO_CONVERSATIONS
 from .scenario_bank import SCENARIOS
-from .synth import MANIFEST, SEED, build_replay, cap_activations, synthesize_turn, zero_feature
+from .synth import (MANIFEST, SEED, build_replay, cap_activations, scale,
+                    synthesize_turn, zero_feature)
 
 REPO = Path(__file__).resolve().parents[2]
 DATA = REPO / "data"
@@ -48,9 +49,14 @@ def emit_comparisons() -> None:
         rng = random.Random(SEED + 100 + offset)
         baseline_tokens = synthesize_turn(c["baseline"], rng)
         steered_tokens = synthesize_turn(c["steered"], rng)
+        # intervention values are authored in legacy units; scale like the acts
+        intervention = dict(c["intervention"])
+        if intervention.get("value") is not None:
+            intervention["value"] = round(
+                scale(intervention["featureId"], intervention["value"]), 1)
         if "steered_cap" in c:
             feat, ceiling = c["steered_cap"]
-            steered_tokens = cap_activations(steered_tokens, feat, ceiling)
+            steered_tokens = cap_activations(steered_tokens, feat, scale(feat, ceiling))
         if "steered_zero" in c:
             steered_tokens = zero_feature(steered_tokens, c["steered_zero"])
         used = sorted({f for toks in (baseline_tokens, steered_tokens)
@@ -66,7 +72,7 @@ def emit_comparisons() -> None:
             "generatedAt": "2026-07-03T00:00:00Z",
             "featureIds": used,
             "prompt": [{"role": p["role"], "text": p["text"]} for p in c["prompt"]],
-            "intervention": c["intervention"],
+            "intervention": intervention,
             "baseline": {"tokens": baseline_tokens},
             "steered": {"tokens": steered_tokens},
             "notes": c["notes"],

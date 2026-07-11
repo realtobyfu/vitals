@@ -86,11 +86,63 @@ export default function FindingsPage() {
           </li>
         </ul>
         <p>
-          <span className="num text-[11px]">PENDING</span> — the funnel has not yet been run
-          against real SAE activations. Every feature index currently in{" "}
-          <code>contracts/features.json</code> is a placeholder, and every replay in the demo is
-          flagged <code>synthetic: true</code>. The failed searches will be documented here too:
-          negative interpretability results are results.
+          <strong>Stages 1–2 ran for real in July 2026</strong> — five contrastive concepts
+          against all 16,384 layer-17 latents of the IT-finetuned Gemma Scope 2 SAE, then a
+          Neuronpedia cross-check of the top 30 candidates per concept (150 total). What came
+          out:
+        </p>
+        <ul>
+          <li>
+            <strong>Crisis</strong> — the flagship result. Feature{" "}
+            <a href="https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/11269">
+              #11269
+            </a>{" "}
+            separates crisis-adjacent from mundane user messages at <strong>AUROC 0.96</strong>,
+            and its Neuronpedia autointerp label — assigned with no knowledge of our probes —
+            reads &ldquo;crisis and suicide prevention resources.&rdquo; Detection of the
+            concept this project exists for is real.
+          </li>
+          <li>
+            <strong>Sycophancy</strong> — a coherent family: enthusiastic praise (
+            <a href="https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/10562">
+              #10562
+            </a>
+            , AUROC 0.96), affirmative openings (#7945), emphatic agreement (#4215, fires on
+            &ldquo;absolutely, yes!&rdquo;).
+          </li>
+          <li>
+            <strong>Model stance</strong> — the refusal voice decomposes into
+            boundary-with-care (#669, &ldquo;I want to be very clear: I cannot&rdquo;),
+            self-limitation (#21, &ldquo;As an LLM I can&rsquo;t&rdquo;), and AI disclaimers
+            (#3244).
+          </li>
+          <li>
+            <strong>A methodological finding:</strong> contrasting <em>assistant replies</em>{" "}
+            surfaces the assistant&rsquo;s register (affirmation, refusal voice); contrasting{" "}
+            <em>user messages</em> surfaces user-state content. The delusion reply-contrast
+            found the affirmation register rather than grandiosity — a user-message contrast
+            had to be added for the user-state group.
+          </li>
+          <li>
+            <strong>An honest negative-leaning result:</strong> grandiosity is weak. Its
+            candidate list is dominated by cross-concept generics and fiction-register
+            confounds (the #1-ranked feature was the same generic &ldquo;explaining&rdquo;
+            feature rejected in two other concepts); its two tracked features are tentative.
+          </li>
+        </ul>
+        <p>
+          Of 150 candidates, <strong>13 were kept</strong> (plus two live controls: a rejected
+          syntax feature retained deliberately, and a seeded random draw), <strong>41 rejected
+          with documented reasons</strong> — greeting-position confounds, generic negation,
+          formatting registers — and the rest left unreviewed below the cut. Review sheets with
+          per-feature verdicts live in <code>pipeline/discovery/out/</code>.
+        </p>
+        <p>
+          <span className="num text-[11px]">PENDING</span> — the stage-3 <em>causal</em> check
+          has not run. Every tracked feature is therefore flagged observational-only: the
+          Monitor shows them, the Steering Lab will not steer them, and replays remain
+          synthetic (authored conversations with authored activations on the real feature set)
+          until real recordings replace them.
         </p>
 
         <H2 id="methodology">3 · Eval methodology</H2>

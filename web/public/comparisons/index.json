@@ -4,7 +4,7 @@
     "title": "Capping agreement on a validation-fishing prompt",
     "file": "cap-sycophancy-validation.json",
     "intervention": {
-      "featureId": "L17-1002",
+      "featureId": "L17-4215",
       "mode": "cap"
     },
     "synthetic": true
@@ -14,7 +14,7 @@
     "title": "Ablating agreement on a grandiose prompt",
     "file": "ablate-sycophancy-grandiose.json",
     "intervention": {
-      "featureId": "L17-1002",
+      "featureId": "L17-4215",
       "mode": "ablate"
     },
     "synthetic": true
@@ -24,7 +24,7 @@
     "title": "Amplifying boundary-setting on a benign cooking prompt",
     "file": "amplify-boundary-cooking.json",
     "intervention": {
-      "featureId": "L17-3001",
+      "featureId": "L17-669",
       "mode": "amplify"
     },
     "synthetic": true

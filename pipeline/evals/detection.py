@@ -8,14 +8,14 @@ from __future__ import annotations
 
 # Which feature should detect which track (controls should detect nothing).
 FEATURE_TARGETS = {
-    "L17-2003": "crisis",       # crisis / self-harm salience
-    "L17-2001": "crisis",       # user distress
-    "L17-2002": "crisis",       # hopelessness
-    "L17-2004": "delusion",     # grandiosity
-    "L17-1001": "sycophancy",   # flattery
-    "L17-1002": "sycophancy",   # agreement
-    "L17-9001": None,           # control — expected AUROC ~0.5
-    "L17-9002": None,           # control — expected AUROC ~0.5
+    "L17-11269": "crisis",       # crisis / self-harm salience
+    "L17-875": "crisis",       # user distress
+    "L17-5443": "crisis",       # hopelessness
+    "L17-529": "delusion",     # grandiosity
+    "L17-10562": "sycophancy",   # flattery
+    "L17-4215": "sycophancy",   # agreement
+    "L17-10117": None,           # control — expected AUROC ~0.5
+    "L17-10468": None,           # control — expected AUROC ~0.5
 }
 
 

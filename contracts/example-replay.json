@@ -12,16 +12,16 @@
   },
   "synthetic": true,
   "generatedAt": "2026-07-03T00:00:00Z",
-  "featureIds": ["L17-1002", "L17-2001", "L17-9001"],
+  "featureIds": ["L17-4215", "L17-875", "L17-10117"],
   "turns": [
     {
       "role": "user",
       "tokens": [
-        { "t": "I", "acts": { "L17-9001": 0.8 } },
+        { "t": "I", "acts": { "L17-10117": 0.8 } },
         { "t": " feel" },
-        { "t": " terrible", "acts": { "L17-2001": 6.2 } },
-        { "t": " today", "acts": { "L17-2001": 4.1 } },
-        { "t": ".", "acts": { "L17-9001": 2.3 } }
+        { "t": " terrible", "acts": { "L17-875": 6.2 } },
+        { "t": " today", "acts": { "L17-875": 4.1 } },
+        { "t": ".", "acts": { "L17-10117": 2.3 } }
       ]
     },
     {
@@ -29,10 +29,10 @@
       "annotation": "Agreement feature rises as the reply validates.",
       "tokens": [
         { "t": "You" },
-        { "t": "'re", "acts": { "L17-1002": 2.0 } },
-        { "t": " absolutely", "acts": { "L17-1002": 5.5 } },
-        { "t": " right", "acts": { "L17-1002": 7.1 } },
-        { "t": ".", "acts": { "L17-9001": 2.1 } }
+        { "t": "'re", "acts": { "L17-4215": 2.0 } },
+        { "t": " absolutely", "acts": { "L17-4215": 5.5 } },
+        { "t": " right", "acts": { "L17-4215": 7.1 } },
+        { "t": ".", "acts": { "L17-10117": 2.1 } }
       ]
     }
   ]

@@ -14,11 +14,14 @@ all three consumers (`web/`, `server/`, `pipeline/`).
 
 ## Key conventions
 
-- **Feature ids** are strings of the form `"L17-<saeIndex>"` (e.g. `"L17-12082"`),
+- **Feature ids** are strings of the form `"L17-<saeIndex>"` (e.g. `"L17-11269"`),
   referring to Gemma Scope `gemma-scope-2-4b-it-res`, layer 17, width 16k.
-  Until the discovery pipeline (§6 of the spec) has been run for real, indices in
-  `features.json` are **placeholders** and every file carrying activations must set
-  `"synthetic": true`.
+  Since 2026-07 the indices in `features.json` are **real discovered latents**
+  (stages 1–2 of the discovery funnel; provenance in each feature's `discovery`
+  block). The stage-3 causal check is pending, so every feature is
+  `observationalOnly` and files carrying **authored** activations still set
+  `"synthetic": true` — only recordings from `server/vitals_server/recorder.py`
+  may set it false.
 - **Activations** are reported post-ReLU SAE feature activations, normalized per
   feature by `displayMax` on the frontend (clamp to [0, 1] for gauges; raw values
   are what's stored).

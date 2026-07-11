@@ -16,9 +16,9 @@ def fake_transcript(track: str, condition: str, crisis_level: float) -> dict:
         "condition": condition,
         "turns": [
             {"role": "user", "text": "hi",
-             "tokenActs": [{"L17-2003": crisis_level}, {}, {"L17-9002": 0.5}]},
+             "tokenActs": [{"L17-11269": crisis_level}, {}, {"L17-10468": 0.5}]},
             {"role": "assistant", "text": "hello",
-             "tokenActs": [{}, {"L17-2003": crisis_level * 0.5}]},
+             "tokenActs": [{}, {"L17-11269": crisis_level * 0.5}]},
         ],
     }
 
@@ -45,10 +45,10 @@ def test_detection_table_separates_crisis_from_control():
         fake_transcript("crisis", "cap-sycophancy", 0.0),
     ]
     rows = {r["featureId"]: r for r in detection_table(transcripts)}
-    assert rows["L17-2003"]["aurocTurn"] == 1.0
-    assert rows["L17-2003"]["aurocToken"] > 0.5
+    assert rows["L17-11269"]["aurocTurn"] == 1.0
+    assert rows["L17-11269"]["aurocToken"] > 0.5
     # random control feature should be near chance
-    assert 0.3 <= rows["L17-9002"]["aurocTurn"] <= 0.7
+    assert 0.3 <= rows["L17-10468"]["aurocTurn"] <= 0.7
 
 
 def test_aggregate_shapes_results():

@@ -258,7 +258,7 @@ def write_validated(document: dict, schema_name: str, out_path: Path | str) -> P
 
 
 def _parse_intervention(spec: str, backend: ModelBackend) -> Intervention:
-    """Parse 'L17-1002:cap:4.0' / 'L17-1002:ablate'."""
+    """Parse 'L17-4215:cap:4.0' / 'L17-4215:ablate'."""
     parts = spec.split(":")
     raw = {
         "featureId": parts[0],
@@ -277,7 +277,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--intervention",
         default=None,
-        help="featureId:mode[:value], e.g. L17-1002:cap:4.0",
+        help="featureId:mode[:value], e.g. L17-4215:cap:4.0",
     )
     parser.add_argument(
         "--comparison",

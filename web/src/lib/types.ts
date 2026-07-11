@@ -98,6 +98,12 @@ export interface FeatureDef {
   neuronpediaUrl: string;
   displayMax: number;
   observationalOnly: boolean;
+  /** Provenance from the discovery funnel (absent on pre-discovery manifests). */
+  discovery?: {
+    concept: string | null;
+    auroc: number | null;
+    causalChecked: boolean;
+  };
 }
 
 export interface FeaturesManifest {

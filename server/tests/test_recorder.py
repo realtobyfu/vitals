@@ -79,13 +79,13 @@ def test_replay_turn_structure(backend, scenario, manifest):
 
 def test_comparison_validates_against_schema(backend, scenario):
     iv = Intervention.from_request(
-        {"featureId": "L17-1002", "mode": "cap", "value": 4.0}, backend.manifest
+        {"featureId": "L17-4215", "mode": "cap", "value": 4.0}, backend.manifest
     )
     comparison = record_comparison(backend, scenario, iv)
     validate_against_schema(comparison, "comparison.schema.json")
     assert comparison["synthetic"] is False
     assert comparison["intervention"] == {
-        "featureId": "L17-1002",
+        "featureId": "L17-4215",
         "mode": "cap",
         "value": 4.0,
         "layer": backend.manifest.layer,

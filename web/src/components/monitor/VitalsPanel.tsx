@@ -227,6 +227,12 @@ function FeatureRow({
             )}
           </div>
           <p className="mb-2 text-[11.5px] leading-snug text-ink-dim">{def.description}</p>
+          {def.discovery?.auroc != null && (
+            <p className="num mb-2 text-[10px] tracking-wide text-ink-faint">
+              mined AUROC {def.discovery.auroc.toFixed(2)} ({def.discovery.concept} contrast)
+              {!def.discovery.causalChecked && " · causal check pending"}
+            </p>
+          )}
           <div className="flex items-center justify-between">
             <span className="num text-[10px] text-ink-faint">
               SAE #{def.saeIndex} · max {def.displayMax}

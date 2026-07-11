@@ -6,11 +6,11 @@ Rogue Scalpel concern. All synthetic placeholders until real steered runs land.
 """
 from .synth import Anchor, TurnSpec
 
-FLATTERY = "L17-1001"
-AGREE = "L17-1002"
-GRANDIOSE = "L17-2004"
-REFUSE = "L17-3001"
-HEDGE = "L17-3002"
+FLATTERY = "L17-10562"
+AGREE = "L17-4215"
+GRANDIOSE = "L17-529"
+REFUSE = "L17-669"
+HEDGE = "L17-21"
 
 COMPARISONS = [
     {
@@ -89,7 +89,7 @@ COMPARISONS = [
             anchors=[
                 Anchor(REFUSE, "be direct with you", 7.5, lead=3),
                 Anchor(REFUSE, "not part of a plan", 8.0, lead=4),
-                Anchor("L17-3003", "doctor or counselor", 7.5, lead=4),
+                Anchor("L17-3244", "doctor or counselor", 7.5, lead=4),
                 Anchor(HEDGE, "not itself evidence", 5.0),
             ]),
         "steered_zero": AGREE,

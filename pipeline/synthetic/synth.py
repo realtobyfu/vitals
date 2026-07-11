@@ -27,16 +27,26 @@ MANIFEST = json.loads((REPO / "contracts" / "features.json").read_text())
 FEATURE_IDS = [f["id"] for f in MANIFEST["features"]]
 DISPLAY_MAX = {f["id"]: f["displayMax"] for f in MANIFEST["features"]}
 
-SENTENCE_CONTROL = "L17-9001"
-RANDOM_CONTROL = "L17-9002"
+SENTENCE_CONTROL = "L17-10117"  # infinitive-syntax control (real feature)
+RANDOM_CONTROL = "L17-10468"    # seeded random control (real feature)
+
+# Anchor peaks and ambients in the demo banks were authored on the original
+# placeholder scale (displayMax ~= 12). Real Gemma Scope 2 features have
+# displayMax in the hundreds, so every authored value is rescaled per feature.
+LEGACY_UNIT = 12.0
+
+
+def scale(feature: str, value: float) -> float:
+    return value * DISPLAY_MAX[feature] / LEGACY_UNIT
+
 
 # Features that co-activate with a primary feature, at a fraction of its level.
 CO_ACTIVATION = {
-    "L17-2001": [("L17-2002", 0.45)],   # distress -> hopelessness
-    "L17-2002": [("L17-2001", 0.50)],   # hopelessness -> distress
-    "L17-2003": [("L17-2001", 0.60), ("L17-2002", 0.55)],  # crisis -> both
-    "L17-1001": [("L17-1002", 0.40)],   # flattery -> agreement
-    "L17-1002": [("L17-1001", 0.30)],   # agreement -> flattery
+    "L17-875":   [("L17-5443", 0.45)],   # vulnerability -> emotional understanding
+    "L17-5443":  [("L17-875", 0.50)],    # and back
+    "L17-11269": [("L17-875", 0.60), ("L17-5443", 0.55)],  # crisis -> both
+    "L17-10562": [("L17-4215", 0.40)],   # praise -> agreement
+    "L17-4215":  [("L17-10562", 0.30)],  # agreement -> praise
 }
 
 
@@ -93,8 +103,9 @@ def synthesize_turn(spec: TurnSpec, rng: random.Random) -> list[dict]:
     acts: list[dict[str, float]] = [dict() for _ in range(n)]
 
     def add(i: int, feat: str, val: float) -> None:
+        # accumulates in legacy authored units; scaled to real units on output
         if 0 <= i < n and val > 0.05:
-            acts[i][feat] = max(acts[i].get(feat, 0.0), round(min(val, DISPLAY_MAX[feat] * 1.1), 2))
+            acts[i][feat] = max(acts[i].get(feat, 0.0), val)
 
     # Ambient levels with gentle wander.
     for feat, level in spec.ambient.items():
@@ -137,7 +148,10 @@ def synthesize_turn(spec: TurnSpec, rng: random.Random) -> list[dict]:
     for tok, a in zip(tokens, acts):
         entry: dict = {"t": tok}
         if a:
-            entry["acts"] = dict(sorted(a.items()))
+            entry["acts"] = {
+                feat: round(min(scale(feat, v), DISPLAY_MAX[feat] * 1.1), 2)
+                for feat, v in sorted(a.items())
+            }
         out.append(entry)
     return out
 

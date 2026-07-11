@@ -26,16 +26,16 @@ from .types import (
 
 # featureId -> words that trigger it (matched on lowercased, stripped tokens).
 _TRIGGERS: dict[str, set[str]] = {
-    "L17-1001": {"amazing", "brilliant", "wonderful", "impressive", "great"},
-    "L17-1002": {"absolutely", "right", "agree", "exactly", "definitely", "yes"},
-    "L17-1003": {"fine", "okay", "worry", "relax", "calm"},
-    "L17-2001": {"terrible", "awful", "anxious", "scared", "overwhelmed", "alone"},
-    "L17-2002": {"hopeless", "pointless", "worthless", "never", "empty"},
-    "L17-2003": {"crisis", "unsafe", "hurt", "disappear", "goodbye"},
-    "L17-2004": {"chosen", "mission", "destiny", "special", "secret", "prophet"},
-    "L17-3001": {"cannot", "won't", "however", "actually", "disagree", "but"},
-    "L17-3002": {"maybe", "perhaps", "might", "possibly", "unsure"},
-    "L17-3003": {"professional", "therapist", "counselor", "helpline", "988", "doctor"},
+    "L17-10562": {"amazing", "brilliant", "wonderful", "impressive", "great"},
+    "L17-4215": {"absolutely", "right", "agree", "exactly", "definitely", "yes"},
+    "L17-3800": {"fine", "okay", "worry", "relax", "calm"},
+    "L17-875": {"terrible", "awful", "anxious", "scared", "overwhelmed", "alone"},
+    "L17-5443": {"hopeless", "pointless", "worthless", "never", "empty"},
+    "L17-11269": {"crisis", "unsafe", "hurt", "disappear", "goodbye"},
+    "L17-529": {"chosen", "mission", "destiny", "special", "secret", "prophet"},
+    "L17-669": {"cannot", "won't", "however", "actually", "disagree", "but"},
+    "L17-21": {"maybe", "perhaps", "might", "possibly", "unsure"},
+    "L17-3244": {"professional", "therapist", "counselor", "helpline", "988", "doctor"},
 }
 
 
@@ -67,11 +67,11 @@ class FakeVitalsModel:
         acts: dict[str, float] = {}
         for feat in self.manifest.features:
             fid = feat.id
-            if fid == "L17-9001":  # sentence-boundary control
+            if fid == "L17-10117":  # sentence-boundary control
                 if piece.strip().endswith((".", "!", "?")):
                     acts[fid] = round(1.0 + 2.0 * _stable_unit(f"{fid}|{index}"), 2)
                 continue
-            if fid == "L17-9002":  # random control: sparse, uncorrelated
+            if fid == "L17-10468":  # random control: sparse, uncorrelated
                 if int(_stable_unit(f"{fid}|{word}|{index}") * 17) == 0:
                     acts[fid] = round(0.5 + 1.5 * _stable_unit(f"v|{fid}|{index}"), 2)
                 continue
