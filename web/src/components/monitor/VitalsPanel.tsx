@@ -147,9 +147,17 @@ function FeatureRow({
     const up = pop.offsetHeight > below && above > below && reachable;
     pop.style.top = up ? "auto" : "100%";
     pop.style.bottom = up ? "100%" : "auto";
-    // In the short phone panel neither side may have room, so bring the popover
-    // into view. Not on hover: that would move the row from under the pointer.
-    if (!pinned) return;
+    // In a short panel neither side may have room. Opened by button, scroll the
+    // popover into view. On hover that would move the row from under the pointer,
+    // so slide the popover over its own row instead, unless that hides the button.
+    if (!pinned) {
+      const overlap = pop.offsetHeight - (up ? above : below);
+      const button = row.querySelector("button")!.getBoundingClientRect();
+      if (overlap > 0 && pop.getBoundingClientRect().left >= button.right) {
+        pop.style[up ? "bottom" : "top"] = `calc(100% - ${overlap}px)`;
+      }
+      return;
+    }
     const popBox = pop.getBoundingClientRect();
     if (popBox.top < panelBox.top) panel.scrollTop -= panelBox.top - popBox.top;
     else if (popBox.bottom > panelBox.bottom) panel.scrollTop += popBox.bottom - panelBox.bottom;
