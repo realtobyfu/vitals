@@ -158,9 +158,10 @@ export default function FindingsPage() {
           </li>
           <li>
             <strong>Model stance</strong> — the refusal voice decomposes into
-            boundary-with-care (#669, &ldquo;I want to be very clear: I cannot&rdquo;),
-            self-limitation (#21, &ldquo;As an LLM I can&rsquo;t&rdquo;), and, tentatively, AI
-            disclaimers (#3244).
+            boundary-with-care (#669, &ldquo;I want to be very clear: I cannot&rdquo;)
+            and, tentatively, self-limitation (#21, &ldquo;a large language model, I can&rsquo;t
+            directly&rdquo;) and AI disclaimers (#3244). Most of the snippets for those last two do
+            not fit the name.
           </li>
           <li>
             <strong>A methodological finding:</strong> contrasting <em>assistant replies</em>{" "}

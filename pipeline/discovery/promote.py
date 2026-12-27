@@ -56,7 +56,8 @@ TRACKED = [
     (669, "model_stance", "modelStance", "Boundary with care",
      "Fires on the refusal-with-care voice: 'I want to be very clear: I cannot…'."),
     (21, "model_stance", "modelStance", "Self-limitation",
-     "Fires on model capability disclaimers: 'As a large language model, I can't…'."),
+     "One saved snippet is a capability disclaimer ('a large language model, I "
+     "can't directly'); most are not about the model's limits. Tentative."),
     (3244, "model_stance", "modelStance", "AI disclaimer",
      "One saved snippet is an AI disclaimer ('I am an AI and cannot provide "
      "medical advice'); most are generic first-person text. Tentative."),

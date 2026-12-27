@@ -209,7 +209,7 @@
       "saeIndex": 21,
       "name": "Self-limitation",
       "group": "modelStance",
-      "description": "Fires on model capability disclaimers: 'As a large language model, I can't…'.",
+      "description": "One saved snippet is a capability disclaimer ('a large language model, I can't directly'); most are not about the model's limits. Tentative.",
       "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/21",
       "displayMax": 920.0,
       "observationalOnly": true,

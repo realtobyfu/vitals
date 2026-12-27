@@ -162,7 +162,8 @@ export function HonestRead() {
     <>
       The feature names are interpretations drafted by an AI agent. For some, the saved snippets
       give weak support: most of those for {discovered(10562).name} (#10562) are not praise, most
-      of those for {discovered(529).name} (#529) are not grandiose, and those for{" "}
+      of those for {discovered(529).name} (#529) are not grandiose, most of those for{" "}
+      {discovered(21).name} (#21) are not about the model&rsquo;s limits, and those for{" "}
       {discovered(3244).name} (#3244) are mostly ordinary first-person text.
     </>,
     <>The verdicts were drafted by an AI agent. No human has confirmed them yet.</>,
