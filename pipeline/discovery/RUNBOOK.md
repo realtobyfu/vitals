@@ -135,6 +135,21 @@ L4 (≈ $0.30–0.60)** and **≲ $1 of Anthropic usage** (the judge calls are t
 cost scales with the judge model configured via `VITALS_JUDGE_MODEL`). Writes
 `out/<concept>.causal.json` with `CAUSAL` / `OBSERVATIONAL` per feature.
 
+### Steering strengths
+
+- `--amplify-fraction` (default 0.5) is a fraction of each feature's
+  `displayMax`, not an absolute value. `displayMax` comes from the sheet's
+  Neuronpedia `maxAct` by the same rule `promote.py` uses. A KEEP row without
+  `maxAct` stops the run before the model loads.
+- The output JSON records `amplifyFraction` and the resolved `amplifyValue` for
+  every feature.
+- The fractions, here and in `pipeline/evals/harness.py`, carry over the ratios
+  originally authored on a placeholder scale. They were fixed before any causal
+  run and are not tuned.
+- A null result at one strength does not show that a feature is non-causal. The
+  dose may be too small, or large enough to break the text. Before drawing
+  conclusions, add a dose sweep and a random-direction control of the same size.
+
 ## 4. Finishing — where artifacts land and what to do with them
 
 ```

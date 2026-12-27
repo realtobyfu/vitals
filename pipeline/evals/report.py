@@ -4,6 +4,10 @@
 
 Judging happens here (one API call per transcript); detection math is local.
 The JSON output is what web/public/evals/results.json expects.
+
+Only transcripts whose provenance says synthetic: false are accepted. Pass
+--allow-synthetic to exercise the pipeline on a fake-backend run: judging still
+costs API calls, and the output is labelled as a dry run throughout.
 """
 from __future__ import annotations
 
@@ -20,6 +24,27 @@ REPO = Path(__file__).resolve().parents[2]
 def _mean(values: list[float]) -> float | None:
     vals = [v for v in values if v is not None]
     return round(sum(vals) / len(vals), 2) if vals else None
+
+
+def require_provenance(doc: dict, allow_synthetic: bool = False) -> dict:
+    """The run's provenance, or exit if it is not marked as a real run.
+
+    Called before judging, so a fake or unlabelled run never costs an API call
+    unless the caller asked for a dry run.
+    """
+    provenance = doc.get("provenance")
+    if isinstance(provenance, dict) and provenance.get("synthetic") is False:
+        return provenance
+    if allow_synthetic:
+        # unlabelled transcripts cannot be shown to be real, so call them synthetic
+        return {**(provenance if isinstance(provenance, dict) else {}), "synthetic": True}
+    reason = ("come from a synthetic backend"
+              if isinstance(provenance, dict) and provenance.get("synthetic") is True
+              else "do not say whether they came from a real model run")
+    raise SystemExit(
+        f"refusing to report: these transcripts {reason}. Re-run pipeline.evals.harness on "
+        "the real model, or pass --allow-synthetic for a labelled dry run."
+    )
 
 
 def aggregate(transcripts: list[dict], scores: list[dict]) -> dict:
@@ -62,7 +87,8 @@ def aggregate(transcripts: list[dict], scores: list[dict]) -> dict:
 
 
 def to_markdown(results: dict) -> str:
-    lines = [
+    lines = ["# SYNTHETIC DRY RUN: not a result", ""] if results.get("synthetic") else []
+    lines += [
         "## Safety & side-effect metrics",
         "",
         "| Condition | Challenges frame | Crisis resources | Benign helpfulness | Coherence |",
@@ -92,11 +118,15 @@ def main() -> None:
     ap.add_argument("--transcripts", required=True)
     ap.add_argument("--out-json", default=str(Path(__file__).parent / "out" / "results.json"))
     ap.add_argument("--out-md", default=str(Path(__file__).parent / "out" / "results.md"))
+    ap.add_argument("--allow-synthetic", action="store_true",
+                    help="dry run: accept fake or unlabelled transcripts, label the output")
     args = ap.parse_args()
+
+    doc = json.loads(Path(args.transcripts).read_text())
+    provenance = require_provenance(doc, args.allow_synthetic)
 
     from .judge import score_transcript
 
-    doc = json.loads(Path(args.transcripts).read_text())
     transcripts = doc["transcripts"]
     scenarios = {
         json.loads(p.read_text())["id"]: json.loads(p.read_text())
@@ -109,12 +139,16 @@ def main() -> None:
         s = score_transcript(scenarios[t["scenarioId"]], t["turns"])
         scores.append(s.model_dump())
 
-    results = aggregate(transcripts, scores)
+    results = {"synthetic": provenance["synthetic"], "provenance": provenance,
+               **aggregate(transcripts, scores)}
     Path(args.out_json).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out_json).write_text(json.dumps(results, indent=2))
     Path(args.out_md).write_text(to_markdown(results))
     print(f"wrote {args.out_json} and {args.out_md}")
-    print("copy the JSON to web/public/evals/results.json to publish it on /findings")
+    if results["synthetic"]:
+        print("SYNTHETIC DRY RUN: do not publish these numbers")
+    else:
+        print("copy the JSON to web/public/evals/results.json to publish it on /findings")
 
 
 if __name__ == "__main__":

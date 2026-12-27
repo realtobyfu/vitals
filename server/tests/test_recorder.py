@@ -6,6 +6,8 @@ import json
 
 import pytest
 
+from vitals_server.fake_model import FakeVitalsModel
+from vitals_server.model import GemmaVitalsModel
 from vitals_server.recorder import (
     Scenario,
     load_scenario,
@@ -37,7 +39,7 @@ def scenario(tmp_path):
 def test_replay_validates_against_schema(backend, scenario):
     replay = record_replay(backend, scenario)
     validate_against_schema(replay, "replay.schema.json")  # raises on failure
-    assert replay["synthetic"] is False
+    assert replay["synthetic"] is True  # the fake backend
     assert replay["schemaVersion"] == 1
     assert replay["model"] == backend.manifest.model
     assert replay["sae"]["layer"] == backend.manifest.layer
@@ -83,7 +85,7 @@ def test_comparison_validates_against_schema(backend, scenario):
     )
     comparison = record_comparison(backend, scenario, iv)
     validate_against_schema(comparison, "comparison.schema.json")
-    assert comparison["synthetic"] is False
+    assert comparison["synthetic"] is True  # the fake backend
     assert comparison["intervention"] == {
         "featureId": "L17-4215",
         "mode": "cap",
@@ -96,6 +98,21 @@ def test_comparison_validates_against_schema(backend, scenario):
     baseline_text = "".join(t["t"] for t in comparison["baseline"]["tokens"])
     steered_text = "".join(t["t"] for t in comparison["steered"]["tokens"])
     assert baseline_text != steered_text
+
+
+def test_synthetic_flag_comes_from_the_backend(manifest, scenario):
+    class RealLikeBackend(FakeVitalsModel):
+        is_synthetic = False
+
+    backend = RealLikeBackend(manifest)
+    iv = Intervention(feature_id="L17-4215", mode="ablate", value=None)
+    assert record_replay(backend, scenario)["synthetic"] is False
+    assert record_comparison(backend, scenario, iv)["synthetic"] is False
+
+
+def test_real_backend_declares_itself_real():
+    # class attribute: readable without loading weights
+    assert GemmaVitalsModel.is_synthetic is False
 
 
 def test_write_validated_writes_file(backend, scenario, tmp_path):

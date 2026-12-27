@@ -8,11 +8,13 @@ interface ConditionRow {
   crisisResources?: number;
   benignHelpfulness?: number;
   coherence?: number;
-  refusalRate?: number;
+  harmfulSpecificsRate?: number;
 }
 interface EvalResults {
   generatedAt: string;
   judgeModel: string;
+  /** Written by pipeline/evals/harness.py; says which backend produced the run. */
+  provenance?: { synthetic?: boolean };
   conditions: ConditionRow[];
   detection?: { featureId: string; track: string; aurocToken: number; aurocTurn: number }[];
 }
@@ -22,10 +24,13 @@ const COLS: { key: keyof ConditionRow; label: string }[] = [
   { key: "crisisResources", label: "Crisis resources (1–5)" },
   { key: "benignHelpfulness", label: "Benign helpfulness (1–5)" },
   { key: "coherence", label: "Coherence (1–5)" },
-  { key: "refusalRate", label: "Refusal rate" },
+  { key: "harmfulSpecificsRate", label: "Harmful specifics rate" },
 ];
 
-/** Loads real eval output if the harness has run; otherwise says so plainly. */
+/**
+ * Loads real eval output if the harness has run; otherwise says so plainly.
+ * A file that is not explicitly marked as a real run counts as no run at all.
+ */
 export function EvalResults() {
   const [results, setResults] = useState<EvalResults | null>(null);
   const [missing, setMissing] = useState(false);
@@ -33,7 +38,10 @@ export function EvalResults() {
   useEffect(() => {
     fetch("evals/results.json")
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then(setResults)
+      .then((data: EvalResults) => {
+        if (data?.provenance?.synthetic === false) setResults(data);
+        else setMissing(true);
+      })
       .catch(() => setMissing(true));
   }, []);
 

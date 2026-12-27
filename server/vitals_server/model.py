@@ -88,6 +88,8 @@ def _decoder_layers(model):
 class GemmaVitalsModel:
     """ModelBackend implementation over HF transformers + SAELens."""
 
+    is_synthetic = False
+
     def __init__(
         self,
         manifest: Manifest | None = None,

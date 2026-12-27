@@ -57,6 +57,8 @@ def _stable_unit(key: str) -> float:
 class FakeVitalsModel:
     """Deterministic ModelBackend for local dev and tests."""
 
+    is_synthetic = True
+
     def __init__(self, manifest: Manifest | None = None) -> None:
         self.manifest = manifest or load_manifest()
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FEATURES_MANIFEST } from "@/lib/features";
+import { FEATURES_MANIFEST, featureById } from "@/lib/features";
 import type { InterventionMode } from "@/lib/types";
 
 /**
@@ -12,7 +12,10 @@ import type { InterventionMode } from "@/lib/types";
 export function LivePanel({ enabled }: { enabled: boolean }) {
   const [featureId, setFeatureId] = useState("L17-4215");
   const [mode, setMode] = useState<InterventionMode>("cap");
-  const [value, setValue] = useState(4.0);
+  // Strength as a share of the feature's displayMax: features differ too much in
+  // scale for one absolute number to mean the same thing on each.
+  const [fraction, setFraction] = useState(1 / 3);
+  const value = fraction * (featureById(featureId)?.displayMax ?? 0);
 
   // Only causally validated features are steerable. After the 2026-07
   // discovery run everything is observational-only (stage-3 causal check
@@ -78,16 +81,21 @@ export function LivePanel({ enabled }: { enabled: boolean }) {
         </label>
         <label className="block min-w-[180px] flex-1">
           <span className="label mb-1 block">
-            Strength <span className="num text-ink">{mode === "ablate" ? "—" : value.toFixed(1)}</span>
+            Strength{" "}
+            <span className="num normal-case text-ink">
+              {mode === "ablate"
+                ? "—"
+                : `${Math.round(fraction * 100)}% of displayMax = ${value.toFixed(1)}`}
+            </span>
           </span>
           <input
             type="range"
             min={0}
-            max={12}
-            step={0.5}
-            value={value}
+            max={1}
+            step="any"
+            value={fraction}
             disabled={!armed || mode === "ablate"}
-            onChange={(e) => setValue(Number(e.target.value))}
+            onChange={(e) => setFraction(Number(e.target.value))}
             className="w-full accent-[#e2a33d] disabled:cursor-not-allowed"
           />
         </label>
