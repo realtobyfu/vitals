@@ -8,6 +8,9 @@ from that file, so no count or AUROC is typed into page prose. Output is
 deterministic (sorted, no timestamp); tests/test_summarize.py fails if the
 committed file is stale.
 
+Each feature also carries its saved Neuronpedia snippets, copied from the review
+sheet verbatim and in order: never trimmed, selected or tidied.
+
 Besides the results it computes two things a reader needs to judge them:
 - how well trivial signals (reply length, number of "!") separate the same texts;
 - how high the best of 16,384 uninformative features would score by chance.
@@ -91,6 +94,7 @@ def summarize(sheets: dict[str, dict], prompts: dict[str, dict], manifest: dict)
             "neuronpediaLabel": label(row),
             "verdict": row["verdict"],
             "neuronpediaUrl": f["neuronpediaUrl"],
+            "topExamples": row["neuronpedia"]["topExamples"],
         })
     tracked = [f for f in features if f["group"] != "control"]
     tracked_indices = {f["index"] for f in tracked}

@@ -54,6 +54,8 @@ only source of discovery numbers on the site. It also computes two baselines fro
 the same texts: what length and exclamation marks alone would score, and how high
 the best of 16,384 uninformative features would score by chance. Re-run it after
 any change to a sheet, a prompt file or the manifest; a test fails if it is stale.
+It also copies each feature's five saved snippets, verbatim and unselected, for the
+"What each feature fires on" list on the Findings page.
 
 ```bash
 python -m pipeline.discovery.summarize

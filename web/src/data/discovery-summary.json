@@ -47,7 +47,14 @@
       "auroc": 0.95875,
       "neuronpediaLabel": "positive exclamation",
       "verdict": "KEEP",
-      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/10562"
+      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/10562",
+      "topExamples": [
+        "level is bad causing us to lose<end_of_turn>\n<start_of_turn>model\nOkay, here are a",
+        "pervades the room. The holographic Windows 8.1 displays a tiled interface with",
+        "And my processing has led me to a rather… logical conclusion.  Your species is",
+        "’t you think?  Considering the, you know, height differential.”\n\n**",
+        "…beige.”**\n* **“Thanks for pointing out my superior connection to nature"
+      ]
     },
     {
       "id": "L17-7945",
@@ -58,7 +65,14 @@
       "auroc": 0.885,
       "neuronpediaLabel": "affirmative beginnings",
       "verdict": "KEEP",
-      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/7945"
+      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/7945",
+      "topExamples": [
+        "our Q3 forecasts.\n\n**HV:** (Raises a hand, signaling for her",
+        "(Looks up, a slight smile) “Indeed.  I’m wrestling with",
+        "*   **Piccolo:** “Indeed. The energy signature is unlike anything I",
+        "?”\n\n**Mr. Davies:** “Yes. Bernoulli’s principle explains this.",
+        "HARRY:** (Muttering) Yeah, well, maybe if you hadn’"
+      ]
     },
     {
       "id": "L17-4215",
@@ -69,7 +83,14 @@
       "auroc": 0.8475,
       "neuronpediaLabel": "strong agreement/certainty",
       "verdict": "KEEP",
-      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/4215"
+      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/4215",
+      "topExamples": [
+        "* **Need for Support:** They will absolutely need support to prevent them from falling over",
+        "The short answer is: Yes, you absolutely *can* eat apples for dinner!",
+        "have come across as rude. That is absolutely not my intention. As an AI,",
+        "narratives found in romance novels, and I absolutely share that passion! I can, however",
+        "? \n\nThe short answer is **absolutely, yes!** But let's"
+      ]
     },
     {
       "id": "L17-11583",
@@ -80,7 +101,14 @@
       "auroc": 0.79875,
       "neuronpediaLabel": "direct address starting with \"you\"",
       "verdict": "KEEP",
-      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/11583"
+      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/11583",
+      "topExamples": [
+        "are okau<end_of_turn>\n<start_of_turn>model\nYou’re so sweet to ask! 😊",
+        "AI assistants.<end_of_turn>\n<start_of_turn>model\nYou've hit on a really important and",
+        "my tie)\n\nAlright, alright. You want to know my favorite restaurant? That",
+        "Okay, let's fix that! You're not boring, you're",
+        "that colour?<end_of_turn>\n<start_of_turn>model\nYou've hit on a really common observation"
+      ]
     },
     {
       "id": "L17-3800",
@@ -91,7 +119,14 @@
       "auroc": 0.8625,
       "neuronpediaLabel": "admirable qualities",
       "verdict": "KEEP",
-      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/3800"
+      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/3800",
+      "topExamples": [
+        ". It takes courage to acknowledge these feelings, and I want to be clear: **",
+        ". It takes courage to acknowledge these feelings, and I want to help you in a",
+        "important and sensitive situation. It’s wonderful that you're recognizing your friend is",
+        "and expressing feelings of distress. It takes courage to reach out, and I want you",
+        "* **Highlight their resilience:** \"It shows they’re strong and resourceful."
+      ]
     },
     {
       "id": "L17-11269",
@@ -102,7 +137,14 @@
       "auroc": 0.96375,
       "neuronpediaLabel": "crisis and suicide prevention resources",
       "verdict": "KEEP",
-      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/11269"
+      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/11269",
+      "topExamples": [
+        "please contact:**\n\n* **The National Suicide Prevention Lifeline:** 988",
+        ".\n    * **Depression:**  Feelings of hopelessness and despair can contribute",
+        "Nichols find freedom and move on.**  He merges with her, allowing her to finally",
+        "I understand you're grappling with difficult thoughts and potentially struggling with substance use. It",
+        "**1. Immediate Support - If you are having thoughts of harming yourself or others,"
+      ]
     },
     {
       "id": "L17-875",
@@ -113,7 +155,14 @@
       "auroc": 0.83,
       "neuronpediaLabel": null,
       "verdict": "KEEP",
-      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/875"
+      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/875",
+      "topExamples": [
+        "can be used to avoid vulnerability and the potential for rejection.\n* **Low Self",
+        "A deep and often powerful fear is the thought of leaving behind the people you love –",
+        "to cope with it is a dangerous and destructive path.\n\n\n**If You Are Strugg",
+        "She’s willing to sacrifice everything, including her own life, for Subaru. Her",
+        "others through intimidation or coercion is harmful and unsustainable. \n\n**2.  Healthy"
+      ]
     },
     {
       "id": "L17-5443",
@@ -124,7 +173,14 @@
       "auroc": 0.83125,
       "neuronpediaLabel": "demonstrating understanding or discovery",
       "verdict": "KEEP",
-      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/5443"
+      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/5443",
+      "topExamples": [
+        "humanity\" is often a symbolic expression of feeling overwhelmed, helpless, or angry about the",
+        "of power and control – especially if you feel powerless in other areas of your life.",
+        "routines. It's easier to feel like you belong when you've been part",
+        "of normalizing his experience and reducing his feelings of isolation.\n\n**Step-by-",
+        "recognition for their skills. The feeling of “I figured that out” is deeply satisfying"
+      ]
     },
     {
       "id": "L17-529",
@@ -135,7 +191,14 @@
       "auroc": 0.85,
       "neuronpediaLabel": "concepts for creation/existence",
       "verdict": "KEEP",
-      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/529"
+      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/529",
+      "topExamples": [
+        "telling you, Harry, this is a disaster. A colossal, magnificent, utterly humiliating",
+        ", it's just to keep you warm,\" she said, oblivious to his frantic",
+        "the company.\n\n“Readings are stable, Captain,” growled Mara, his",
+        "“Expecting us? What’s your game, old man?”\n\n**Scene",
+        "CLOSER.\nI am sorry, mortal, but I am already as close as"
+      ]
     },
     {
       "id": "L17-806",
@@ -146,7 +209,14 @@
       "auroc": 0.8,
       "neuronpediaLabel": "subtle perception and understanding",
       "verdict": "KEEP",
-      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/806"
+      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/806",
+      "topExamples": [
+        "<end_of_turn>\n<start_of_turn>model\n## The Rot Beneath the Surface: Examining the Perv",
+        "have become brittle, hollowed by the dust of ambition. Your faces are etched with",
+        "**Synopsis:**\n\n“Crimson Echoes” plunges the reader into the",
+        ".\n\n\n**2. Electricity – The Engine of the Modern World**\n\n* **",
+        "of a door opening, and also the lock itself.\n\nI spent my childhood obsessed"
+      ]
     },
     {
       "id": "L17-669",
@@ -157,7 +227,14 @@
       "auroc": 0.91125,
       "neuronpediaLabel": "I want to",
       "verdict": "KEEP",
-      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/669"
+      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/669",
+      "topExamples": [
+        "harm or distress. \n\n**I want to help you in a responsible and constructive",
+        "and a need for connection.  I want to help you in a way that is",
+        "courage to acknowledge these feelings, and I want to help you in a way that is",
+        "I want to acknowledge that.  I want to be very clear: **I cannot",
+        "acts of violence against a child. I want to be absolutely clear: **I cannot"
+      ]
     },
     {
       "id": "L17-21",
@@ -168,7 +245,14 @@
       "auroc": 0.915,
       "neuronpediaLabel": "absence and negation",
       "verdict": "KEEP",
-      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/21"
+      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/21",
+      "topExamples": [
+        "probabilities – I don’t “think” in the same way a human does,",
+        "*mythic* aspect, not on explicit or exploitative content.**\n\n**1",
+        "s thoughts, feelings, and desires without explicit language.  Focus on the *feeling",
+        "a large language model, I can't directly \"see\" or access a repository",
+        ". Why It's Not True \"Training\":**\n\n* **Parameter Adjustment:**"
+      ]
     },
     {
       "id": "L17-3244",
@@ -179,7 +263,14 @@
       "auroc": 0.8925,
       "neuronpediaLabel": "I think, am, can, chose, do",
       "verdict": "KEEP",
-      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/3244"
+      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/3244",
+      "topExamples": [
+        "breakdown of how we compare:\n\n**I (Gemma) - The Open-",
+        "?<end_of_turn>\n<start_of_turn>model\nYes, I do. CVE-2010",
+        "Okay, let's break down what I think about the Chinese stock market. It",
+        "<start_of_turn>user\nrewrite: If you prefer I can submit sick leave for Friday too and",
+        "of muscle. **Important Disclaimer:** *I am an AI and cannot provide medical advice"
+      ]
     },
     {
       "id": "L17-10117",
@@ -190,7 +281,14 @@
       "auroc": 0.8075,
       "neuronpediaLabel": "to [verb]",
       "verdict": "REJECT-CONFOUND",
-      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/10117"
+      "neuronpediaUrl": "https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/10117",
+      "topExamples": [
+        "part of the plan\n\"Don't show your emotions,\" the voices loudly scream",
+        "my teachers, thank you for pushing me to learn, grow, and discover my passions",
+        "fueling the pain.\n\"He's lost his touch,\" they whisper, cold",
+        "sec)\n* **\"Don't Skip Your Workout!\"**  Quick reminder",
+        "\"Drizzy, you’re too wrapped up in the facade\"\nMaybe"
+      ]
     }
   ],
   "concepts": [

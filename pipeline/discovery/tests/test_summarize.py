@@ -6,12 +6,33 @@ from math import comb
 
 import pytest
 
-from pipeline.discovery.summarize import OUTPUT, mann_whitney_null, max_auroc_quantile, render
+from pipeline.discovery.summarize import (
+    OUTPUT, REPO, load_sheets, mann_whitney_null, max_auroc_quantile, render)
 
 
 def test_committed_summary_is_fresh():
     assert OUTPUT.read_text() == render(), (
         "stale summary: run `python -m pipeline.discovery.summarize`")
+
+
+def test_every_feature_shows_exactly_the_snippets_in_its_sheet():
+    sheets = load_sheets()
+    features = json.loads(OUTPUT.read_text())["features"]
+    assert features
+    for f in features:
+        [row] = [r for r in sheets[f["concept"]]["rows"] if r["index"] == f["index"]]
+        assert f["topExamples"] == row["neuronpedia"]["topExamples"], f["id"]
+        assert len(f["topExamples"]) == 5, f["id"]  # "five" is typed in the page intro
+
+
+def test_frontend_mirror_has_every_manifest_description():
+    """web/src/lib/features.ts is a hand-kept copy of contracts/features.json."""
+    mirror = (REPO / "web" / "src" / "lib" / "features.ts").read_text()
+    manifest = json.loads((REPO / "contracts" / "features.json").read_text())
+    for f in manifest["features"]:
+        # a JSON string literal is also a valid TypeScript one
+        line = f"description: {json.dumps(f['description'], ensure_ascii=False)},"
+        assert line in mirror, f["id"]
 
 
 def test_null_matches_hand_count_for_2_vs_2():

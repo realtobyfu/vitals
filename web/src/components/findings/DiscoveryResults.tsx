@@ -1,5 +1,12 @@
 import { FEATURES_MANIFEST, GROUP_ORDER, colorForGroup } from "@/lib/features";
-import { DISCOVERY, conceptLabel, conceptStats, discovered, thousands } from "./discovery";
+import {
+  DISCOVERY,
+  conceptLabel,
+  conceptStats,
+  discovered,
+  featuresInGroup,
+  thousands,
+} from "./discovery";
 
 /* Static, server-rendered figures for the discovery section (no client JS). */
 
@@ -81,9 +88,7 @@ export function DiscoveryFigure() {
           </tr>
         </thead>
         {GROUP_ORDER.map((group) => {
-          const rows = DISCOVERY.features
-            .filter((f) => f.group === group)
-            .sort((a, b) => b.auroc - a.auroc);
+          const rows = featuresInGroup(group);
           if (rows.length === 0) return null;
           const color = colorForGroup(group);
           return (
@@ -153,6 +158,12 @@ export function HonestRead() {
     <>
       The syntax control, which was rejected as a confound, scores{" "}
       {syntaxControl.auroc.toFixed(3)}. That is higher than {beaten.join(" and ")}.
+    </>,
+    <>
+      The feature names are interpretations drafted by an AI agent. For some, the saved snippets
+      give weak support: most of those for {discovered(10562).name} (#10562) are not praise, most
+      of those for {discovered(529).name} (#529) are not grandiose, and those for{" "}
+      {discovered(3244).name} (#3244) are mostly ordinary first-person text.
     </>,
     <>The verdicts were drafted by an AI agent. No human has confirmed them yet.</>,
     <>No causal check has run.</>,

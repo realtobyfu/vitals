@@ -15,6 +15,8 @@ export interface DiscoveredFeature {
   neuronpediaLabel: string | null;
   verdict: string;
   neuronpediaUrl: string;
+  /** Neuronpedia's top-activating snippets, verbatim from the review sheet. */
+  topExamples: string[];
 }
 
 export const DISCOVERY = {
@@ -27,6 +29,10 @@ export function discovered(index: number): DiscoveredFeature {
   if (!f) throw new Error(`feature #${index} is not in discovery-summary.json`);
   return f;
 }
+
+/** The summarised features of one group, best AUROC first. */
+export const featuresInGroup = (group: GroupId) =>
+  DISCOVERY.features.filter((f) => f.group === group).sort((a, b) => b.auroc - a.auroc);
 
 export function conceptStats(concept: string) {
   const c = DISCOVERY.concepts.find((x) => x.concept === concept);

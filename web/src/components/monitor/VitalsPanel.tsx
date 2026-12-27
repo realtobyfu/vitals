@@ -141,7 +141,10 @@ function FeatureRow({
     const panelBox = panel.getBoundingClientRect();
     const below = panelBox.bottom - rowBox.bottom;
     const above = rowBox.top - panelBox.top;
-    const up = pop.offsetHeight > below && above > below;
+    // Opened by button, a popover taller than everything above the row could not
+    // be scrolled into view; opening downward extends the scroll area instead.
+    const reachable = !pinned || pop.offsetHeight <= above + panel.scrollTop;
+    const up = pop.offsetHeight > below && above > below && reachable;
     pop.style.top = up ? "auto" : "100%";
     pop.style.bottom = up ? "100%" : "auto";
     // In the short phone panel neither side may have room, so bring the popover

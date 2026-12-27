@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DiscoveryFigure, HonestRead, TrivialSignals } from "@/components/findings/DiscoveryResults";
+import { TopExamples } from "@/components/findings/TopExamples";
 import { EvalResults } from "@/components/findings/EvalResults";
 import { DISCOVERY, conceptLabel, discovered, thousands } from "@/components/findings/discovery";
 
@@ -106,6 +107,7 @@ export default function FindingsPage() {
         </p>
 
         <DiscoveryFigure />
+        <TopExamples />
         <HonestRead />
         <TrivialSignals />
 
@@ -120,15 +122,17 @@ export default function FindingsPage() {
             {discovered(11269).neuronpediaLabel}.&rdquo;
           </li>
           <li>
-            <strong>Sycophancy</strong> — a coherent-looking family: enthusiastic praise (
-            <Feature index={10562} />, AUROC {discovered(10562).auroc.toFixed(2)}), affirmative openings (#7945), emphatic agreement (#4215, fires on
-            &ldquo;absolutely, yes!&rdquo;).
+            <strong>Sycophancy</strong> — the features are named from their labels and snippets. They
+            include enthusiastic praise (<Feature index={10562} />), affirmative openings (#7945)
+            and emphatic agreement (#4215, fires on &ldquo;absolutely, yes!&rdquo;). #10562 separates the texts best (AUROC{" "}
+            {discovered(10562).auroc.toFixed(2)}), but most of its snippets do not look like praise,
+            and its Neuronpedia label is &ldquo;{discovered(10562).neuronpediaLabel}.&rdquo;
           </li>
           <li>
             <strong>Model stance</strong> — the refusal voice decomposes into
             boundary-with-care (#669, &ldquo;I want to be very clear: I cannot&rdquo;),
-            self-limitation (#21, &ldquo;As an LLM I can&rsquo;t&rdquo;), and AI disclaimers
-            (#3244).
+            self-limitation (#21, &ldquo;As an LLM I can&rsquo;t&rdquo;), and, tentatively, AI
+            disclaimers (#3244).
           </li>
           <li>
             <strong>A methodological finding:</strong> contrasting <em>assistant replies</em>{" "}
