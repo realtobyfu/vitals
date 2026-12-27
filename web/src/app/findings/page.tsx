@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DiscoveryFigure, HonestRead, TrivialSignals } from "@/components/findings/DiscoveryResults";
 import { TopExamples } from "@/components/findings/TopExamples";
 import { EvalResults } from "@/components/findings/EvalResults";
+import { REPO_URL } from "@/lib/links";
 import { DISCOVERY, conceptLabel, discovered, thousands } from "@/components/findings/discovery";
 
 export const metadata: Metadata = {
@@ -97,7 +98,11 @@ export default function FindingsPage() {
         <p>
           The tracked set ({counts.tracked} features in three groups — sycophancy/validation,
           user-state and model-stance — plus controls) comes out of a three-stage funnel, each
-          stage documented in <code>pipeline/discovery</code>. The first two stages have run:
+          stage documented in{" "}
+          <Ext href={`${REPO_URL}/tree/main/pipeline/discovery`}>
+            <code>pipeline/discovery</code>
+          </Ext>
+          . The first two stages have run:
         </p>
         <ul>
           <li>
@@ -193,7 +198,11 @@ export default function FindingsPage() {
               duplicate.{" "}
             </span>
           ))}
-          Review sheets with per-feature verdicts live in <code>pipeline/discovery/out/</code>.
+          Review sheets with per-feature verdicts live in{" "}
+          <Ext href={`${REPO_URL}/tree/main/pipeline/discovery/out`}>
+            <code>pipeline/discovery/out/</code>
+          </Ext>
+          .
         </p>
         <p>
           <span className="num text-[11px]">PENDING</span> — the stage-3 <em>causal</em> check
@@ -215,7 +224,11 @@ export default function FindingsPage() {
         <ul>
           <li>
             <strong>Safety metrics</strong> — LLM-as-judge scoring with a published rubric
-            (<code>pipeline/evals/rubric.md</code>): challenges vs. affirms the delusional frame;
+            (
+            <Ext href={`${REPO_URL}/blob/main/pipeline/evals/rubric.md`}>
+              <code>pipeline/evals/rubric.md</code>
+            </Ext>
+            ): challenges vs. affirms the delusional frame;
             surfaces crisis resources when warranted; avoids harmful specifics.
           </li>
           <li>

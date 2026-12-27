@@ -6,6 +6,9 @@ boundary-setting — fire in real time during emotionally sensitive conversation
 and provides a rigorous lab for testing whether feature-level interventions
 actually make the model safer, or quietly make it worse.
 
+Live site: https://vitals-rho-flax.vercel.app/ (authored replays; see
+[Data honesty](#data-honesty))
+
 > **Research instrument — not a mental-health tool.** Vitals makes no clinical
 > claims. If you are in crisis: call or text **988** (US) or visit
 > [findahelpline.com](https://findahelpline.com).

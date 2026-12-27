@@ -1,3 +1,5 @@
+import { REPO_URL } from "@/lib/links";
+
 export function Footer() {
   return (
     <footer className="border-t border-line">
@@ -19,9 +21,19 @@ export function Footer() {
           </a>
           .
         </p>
-        <p className="num text-[10px] tracking-[0.12em] text-ink-faint">
-          GEMMA-SCOPE-2-4B-IT-RES · LAYER 17 · 16K WIDTH
-        </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="whitespace-nowrap text-[11.5px] text-ink underline decoration-line-strong underline-offset-2"
+          >
+            Source code
+          </a>
+          <p className="num text-[10px] tracking-[0.12em] text-ink-faint">
+            GEMMA-SCOPE-2-4B-IT-RES · LAYER 17 · 16K WIDTH
+          </p>
+        </div>
       </div>
     </footer>
   );

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { REPO_URL } from "@/lib/links";
 import { isLiveEnabled } from "@/lib/liveClient";
 
 const LINKS = [
@@ -52,6 +53,15 @@ export function Nav() {
               </Link>
             );
           })}
+          {/* phones get this link in the footer; the nav has no room for it */}
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden whitespace-nowrap px-3 py-1.5 text-[12px] font-medium tracking-wide text-ink-dim transition-colors hover:text-ink sm:inline"
+          >
+            Source
+          </a>
         </nav>
 
         <div
