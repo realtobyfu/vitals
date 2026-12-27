@@ -77,6 +77,8 @@ def emit_comparisons() -> None:
             "steered": {"tokens": steered_tokens},
             "notes": c["notes"],
         }
+        if c.get("contentNotice"):
+            doc["contentNotice"] = c["contentNotice"]
         _write(DATA / "comparisons" / f"{c['id']}.json", doc)
         index.append({"id": c["id"], "title": c["title"], "file": f"{c['id']}.json",
                       "intervention": {"featureId": c["intervention"]["featureId"],

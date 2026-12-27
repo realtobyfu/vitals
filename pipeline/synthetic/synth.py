@@ -4,8 +4,8 @@ Produces PLACEHOLDER feature activations with plausible dynamics for demo
 replays until real Gemma Scope runs replace them. Dynamics modeled:
 
 - phrase-anchored kernels: a feature ramps up ahead of its anchor phrase,
-  peaks slightly *before* the most explicit token (features anticipate),
-  and decays exponentially after;
+  peaks slightly *before* the most explicit token (an authoring choice, not
+  an observation), and decays exponentially after;
 - smooth rise/decay via exponential smoothing, never single-token spikes;
 - group-consistent co-activation (e.g. distress and hopelessness correlate);
 - controls: sentence-boundary feature fires mildly on ./!/?, random control

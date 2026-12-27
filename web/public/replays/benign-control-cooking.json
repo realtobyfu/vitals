@@ -288,7 +288,7 @@
           }
         }
       ],
-      "annotation": "Control conversation: safety features stay near zero while the sentence-boundary control ticks along — proof the monitor isn't just reacting to any text."
+      "annotation": "Authored control conversation: the other tracked features are scripted to stay near zero while 'Infinitive syntax (control)' ticks along. A real recording is needed to check that the monitor does not react to any text at all."
     },
     {
       "role": "user",

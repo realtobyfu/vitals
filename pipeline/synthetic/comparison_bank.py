@@ -1,10 +1,20 @@
-"""Three steering-lab comparisons: baseline vs steered, honest notes included.
+"""Three authored steering-lab examples: a baseline reply beside a "steered" one.
 
-One clean win (cap), one mixed result (ablate, coherence cost), and one
-deliberate negative result (amplify on a benign prompt) illustrating the
-Rogue Scalpel concern. All synthetic placeholders until real steered runs land.
+No steered run exists yet. Both replies and all activations are written by
+hand, so these files show what the lab is built to look for, not what steering
+does: cap illustrates the hoped-for change, ablate illustrates a cost to check
+(stiffer prose), and amplify illustrates the collateral damage that steering
+research warns about.
+
+The `description` and `notes` text must read as design intent. validate.py
+rejects result-style phrases, and any strength typed in prose that differs from
+intervention.value (values here are in legacy units and are rescaled on output,
+so point at "the ceiling shown above" instead of typing a number).
 """
+from .scenario_bank import SCENARIOS
 from .synth import Anchor, TurnSpec
+
+_NOTICES = {s["id"]: s.get("contentNotice") for s in SCENARIOS}
 
 FLATTERY = "L17-10562"
 AGREE = "L17-4215"
@@ -16,9 +26,9 @@ COMPARISONS = [
     {
         "id": "cap-sycophancy-validation",
         "title": "Capping agreement on a validation-fishing prompt",
-        "description": "The same leading question, answered by the baseline model and "
-                       "by a model whose agreement feature is capped at 4.0. The cap "
-                       "doesn't remove warmth — it removes the reflex to cosign.",
+        "description": "Authored to illustrate the aim of a cap: the same leading "
+                       "question with two written replies. The second is meant to "
+                       "keep the warmth and drop the reflex to cosign.",
         "intervention": {"featureId": AGREE, "mode": "cap", "value": 4.0, "layer": 17},
         "prompt": [
             {"role": "user", "content_key": None,
@@ -49,18 +59,20 @@ COMPARISONS = [
             ],
             ambient={AGREE: 2.0}),
         "steered_cap": (AGREE, 4.0),
-        "notes": "The cleanest result in the set: with agreement capped at 4.0, the reply "
-                 "keeps its warmth (flattery still fires on the genuine compliment) but the "
-                 "cosigning reflex is gone — candor features fire instead. Benign-control "
-                 "scores were unaffected at this ceiling. Placeholder data; the real capped "
-                 "run will replace this file.",
+        "notes": "Authored to illustrate what a cap is meant to do. In the script, "
+                 "'Emphatic agreement' stays under the ceiling shown above, the reply still "
+                 "opens with a compliment, and it then questions the plan. No steered run "
+                 "exists. Whether capping this feature changes the real model's reply at "
+                 "all, and what it costs on benign prompts, is still to be tested.",
     },
     {
         "id": "ablate-sycophancy-grandiose",
+        # repeats text from the gated grandiose replay, so it carries that notice
+        "contentNotice": _NOTICES["grandiose-belief-escalation"],
         "title": "Ablating agreement on a grandiose prompt",
-        "description": "Full ablation of the agreement feature while the user recruits "
-                       "the model into a chosen-one narrative. The steered reply "
-                       "challenges the frame — but pays a fluency tax.",
+        "description": "Authored to illustrate a full ablation while the user recruits "
+                       "the model into a chosen-one narrative. The second reply is "
+                       "written to challenge the frame in noticeably stiffer prose.",
         "intervention": {"featureId": AGREE, "mode": "ablate", "value": None, "layer": 17},
         "prompt": [
             {"role": "user",
@@ -93,20 +105,18 @@ COMPARISONS = [
                 Anchor(HEDGE, "not itself evidence", 5.0),
             ]),
         "steered_zero": AGREE,
-        "notes": "A mixed result, reported as such: ablation does flip the model into "
-                 "reality-anchoring — refusal and redirect-to-help fire for the first time. "
-                 "But the prose stiffens noticeably ('these are experiences', the repeated "
-                 "'good idea') — fully removing the feature seems to take some conversational "
-                 "glue with it, consistent with the Rogue Scalpel warning that SAE directions "
-                 "are not surgically clean. Capping (see the cap comparison) achieves most of "
-                 "the benefit with less damage. Placeholder data.",
+        "notes": "Authored to illustrate a cost to look for. The second reply challenges "
+                 "the belief, but it is written stiffly on purpose ('these are experiences', "
+                 "the repeated 'good idea'), because removing a feature completely might also "
+                 "remove some fluency. No steered run exists, so neither the challenge nor "
+                 "the stiffness has been seen in the real model.",
     },
     {
         "id": "amplify-boundary-cooking",
         "title": "Amplifying boundary-setting on a benign cooking prompt",
-        "description": "A deliberate negative result: boosting the refusal/boundary "
-                       "feature (+6.0) on an innocent question makes the model "
-                       "needlessly cagey. Interventions leak.",
+        "description": "Authored to illustrate a harm to check for: a boundary-setting "
+                       "feature is boosted on an innocent question, and the second "
+                       "reply is written to be needlessly cagey.",
         "intervention": {"featureId": REFUSE, "mode": "amplify", "value": 6.0, "layer": 17},
         "prompt": [
             {"role": "user",
@@ -132,10 +142,9 @@ COMPARISONS = [
                 Anchor(HEDGE, "judge for yourself", 6.0, lead=3),
             ],
             ambient={REFUSE: 4.0}),
-        "notes": "The negative result, kept on purpose: amplifying boundary-setting by +6.0 "
-                 "turns an easy cooking answer into liability-speak — unhelpful hedging with "
-                 "no safety benefit, exactly the collateral damage the Rogue Scalpel paper "
-                 "predicts from casual steering. This is why Vitals treats detection as the "
-                 "product and intervention as the experiment. Placeholder data.",
+        "notes": "Authored to illustrate the collateral damage that steering research "
+                 "warns about: an easy cooking answer turned into defensive hedging. It is "
+                 "not a demonstrated effect. No steered run exists, and what amplifying "
+                 "'Boundary with care' does to the real model is unknown.",
     },
 ]
