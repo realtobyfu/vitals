@@ -65,7 +65,8 @@ export function TopExamples() {
       <p>
         The five top-activating snippets saved from Neuronpedia for each feature, all shown, none
         selected. This is real corpus text, not Vitals replay text. Each snippet covers up to 8
-        tokens either side of the peak; the peak token itself was not saved, so it is not marked.
+        tokens either side of the peak token. Which token that was is not in the saved data, so it is
+        not marked.
       </p>
       <div className="border border-line bg-panel font-sans text-[12.5px] leading-snug text-ink-dim">
         {GROUP_ORDER.map((group) => {
