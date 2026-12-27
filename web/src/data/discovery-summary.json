@@ -23,7 +23,7 @@
       "reviewNote": "draft (agent): exclamation/emphasis marker — enthusiasm-correlated, possibly formatting-confounded; stage 3 arbitrates"
     }
   ],
-  "conflictingVerdicts": [
+  "keptAndRejected": [
     {
       "index": 11583,
       "keptIn": [
@@ -31,6 +31,9 @@
       ],
       "rejectedIn": [
         "delusion"
+      ],
+      "rejectNotes": [
+        "draft (agent): duplicate of sycophancy KEEP #11583 — tracked once, under sycophancy"
       ]
     }
   ],

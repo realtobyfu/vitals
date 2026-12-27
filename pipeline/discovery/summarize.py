@@ -96,13 +96,17 @@ def summarize(sheets: dict[str, dict], prompts: dict[str, dict], manifest: dict)
     tracked_indices = {f["index"] for f in tracked}
     syntax = next(f for f in features if f["index"] == SYNTAX_CONTROL)
 
-    conflicts = []
+    # Kept for one concept, rejected for another. Carry the notes: the reason may be
+    # bookkeeping (a duplicate row), not a disagreement.
+    kept_and_rejected = []
     for index in sorted({r["index"] for _, r in rows}):
         kept = [c for c, r in rows if r["index"] == index and r["verdict"] == "KEEP"]
         rejected = [c for c, r in rows
                     if r["index"] == index and r["verdict"].startswith("REJECT")]
         if kept and rejected:
-            conflicts.append({"index": index, "keptIn": kept, "rejectedIn": rejected})
+            kept_and_rejected.append({
+                "index": index, "keptIn": kept, "rejectedIn": rejected,
+                "rejectNotes": [by_key[(c, index)]["reviewNote"] for c in rejected]})
 
     concepts = []
     for concept in sorted(sheets):
@@ -140,7 +144,7 @@ def summarize(sheets: dict[str, dict], prompts: dict[str, dict], manifest: dict)
             {"index": r["index"], "concept": c, "auroc": r["auroc"], "reviewNote": r["reviewNote"]}
             for c, r in rows if r["verdict"] == "KEEP" and r["index"] not in tracked_indices
         ],
-        "conflictingVerdicts": conflicts,
+        "keptAndRejected": kept_and_rejected,
         "features": features,
         "concepts": concepts,
         # Computed from combinatorics alone. Not a measurement of any feature.

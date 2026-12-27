@@ -213,8 +213,8 @@ export function TrivialSignals() {
         one far above it. In the model-stance set, every positive reply is longer than every negative
         one. In the sycophancy set, counting &ldquo;!&rdquo; alone scores{" "}
         {syc.exclamationAuroc.toFixed(3)}, and the top feature there is labelled &ldquo;
-        {topSyc.neuronpediaLabel}.&rdquo; The crisis set is the best controlled. For the other
-        concepts, a feature could score well by tracking length or punctuation, which weakens those
+        {topSyc.neuronpediaLabel}.&rdquo; The crisis set is the best controlled for these two
+        cues; other differences, such as topic words, were not checked. For the other concepts, a feature could score well by tracking length or punctuation, which weakens those
         results.
       </p>
     </>

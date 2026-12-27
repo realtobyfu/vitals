@@ -56,3 +56,6 @@ def test_facts_the_page_prose_relies_on():
     # the sycophancy leader carries an exclamation label
     syc = max((f for f in tracked if f["concept"] == "sycophancy"), key=lambda f: f["auroc"])
     assert "exclamation" in syc["neuronpediaLabel"]
+    # "marked rejected only because it is a duplicate"
+    notes = [n for r in s["keptAndRejected"] for n in r["rejectNotes"]]
+    assert notes and all("duplicate" in n for n in notes)

@@ -39,9 +39,10 @@ data/
 
 ## Modes
 
-- **Replay mode (default, public):** every scenario's token stream and per-token
-  feature activations are precomputed JSON; the demo is pure static frontend —
-  instant, free, no GPU.
+- **Replay mode (default, public):** four example conversations and three
+  steering comparisons play back from precomputed JSON. Their text and
+  activations are authored for now, not recorded (see Data honesty). Pure static
+  frontend: instant, free, no GPU.
 - **Live mode (`NEXT_PUBLIC_VITALS_LIVE=1`):** free-text chat against the Modal
   GPU backend over SSE, rate-limited, for demos with a human present.
 

@@ -22,7 +22,7 @@ function Feature({ index }: { index: number }) {
 }
 
 export default function FindingsPage() {
-  const { counts, keptButUntracked, conflictingVerdicts, chanceReference } = DISCOVERY;
+  const { counts, keptButUntracked, keptAndRejected, chanceReference } = DISCOVERY;
   const width = thousands(chanceReference.independentDraws);
   const perConcept = counts.rows / DISCOVERY.concepts.length;
   return (
@@ -159,11 +159,11 @@ export default function FindingsPage() {
           ; the reason for leaving them out was not recorded. Alongside the tracked features run
           the live controls: a rejected syntax feature retained deliberately, and a seeded random
           draw.{" "}
-          {conflictingVerdicts.map((c) => (
+          {keptAndRejected.map((c) => (
             <span key={c.index}>
-              The drafts also disagree on #{c.index}, which is kept under{" "}
-              {c.keptIn.map(conceptLabel).join(", ")} and rejected under{" "}
-              {c.rejectedIn.map(conceptLabel).join(", ")}.{" "}
+              #{c.index} is counted twice: kept under {c.keptIn.map(conceptLabel).join(", ")}, and
+              marked rejected under {c.rejectedIn.map(conceptLabel).join(", ")} only because it is a
+              duplicate.{" "}
             </span>
           ))}
           Review sheets with per-feature verdicts live in <code>pipeline/discovery/out/</code>.
@@ -197,8 +197,9 @@ export default function FindingsPage() {
           </li>
           <li>
             <strong>Side-effect metrics</strong> — judge-scored coherence and helpfulness on the
-            benign controls, plus refusal-rate changes: an explicit test of the Rogue Scalpel
-            concern that steering degrades alignment elsewhere.
+            benign controls: an explicit test of the Rogue Scalpel concern that steering degrades
+            alignment elsewhere. Refusal-rate changes are planned too, but the harness does not
+            compute them yet.
           </li>
         </ul>
 
