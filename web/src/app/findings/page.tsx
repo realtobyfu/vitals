@@ -82,8 +82,10 @@ export default function FindingsPage() {
           Gemma Scope residual-stream SAEs at layer 17, width 16k.
         </p>
         <p>
-          The project&rsquo;s thesis is deliberately two-sided. <strong>Detection is reliably
-          valuable; intervention is an empirical question.</strong> Recent work (
+          The project&rsquo;s thesis is deliberately two-sided. <strong>Whether watching
+          features is useful, and whether steering them helps, are both empirical
+          questions.</strong> Detection has only in-sample evidence so far; intervention has none.
+          Recent work (
           <Ext href={SOURCES.korznikov}>&ldquo;The Rogue Scalpel,&rdquo; 2025</Ext>) shows activation
           steering itself can compromise alignment: in its experiments, steering in random directions
           raised harmful compliance from 0% to 1–13%, and steering benign SAE features showed

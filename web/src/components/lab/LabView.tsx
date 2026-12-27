@@ -167,7 +167,7 @@ export function LabView() {
           >
             paper
           </a>
-          . Vitals treats detection as the product and intervention as the experiment.
+          . Vitals is built around watching features; steering them is a separate experiment.
         </p>
       </div>
 

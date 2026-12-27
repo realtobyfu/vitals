@@ -16,8 +16,9 @@ RLHF-trained chatbots can validate rather than challenge; in a distressed or
 delusional user, that validation may compound. Most defenses treat the model as
 a black box. Sparse autoencoders (Gemma Scope) let us watch concepts like *flattery*,
 *user distress*, or *grandiosity* activate inside the model, token by token,
-before a word is generated. Detection is reliably valuable; intervention is an
-empirical question — recent work
+before a word is generated. Whether watching features is useful, and whether
+steering them helps, are both empirical questions. Detection has only in-sample
+evidence so far; intervention has none. Recent work
 ([The Rogue Scalpel](https://arxiv.org/abs/2509.22067), 2025) shows steering can
 itself degrade alignment. Vitals is built to answer that question honestly,
 negative results included.
