@@ -91,6 +91,7 @@ export function VitalsPanel({
               engine={engine}
               series={series}
               expanded={activeId === def.id}
+              pinned={hoverId === null && openId === def.id}
               onToggle={() => toggle(def.id)}
               onHover={(h) => setHoverId(h ? def.id : null)}
             />
@@ -106,6 +107,7 @@ function FeatureRow({
   engine,
   series,
   expanded,
+  pinned,
   onToggle,
   onHover,
 }: {
@@ -113,6 +115,8 @@ function FeatureRow({
   engine: ReplayEngine;
   series: FeatureSeries;
   expanded: boolean;
+  /** Opened by the button rather than by hover. */
+  pinned: boolean;
   onToggle: () => void;
   onHover: (h: boolean) => void;
 }) {
@@ -140,7 +144,13 @@ function FeatureRow({
     const up = pop.offsetHeight > below && above > below;
     pop.style.top = up ? "auto" : "100%";
     pop.style.bottom = up ? "100%" : "auto";
-  }, [expanded]);
+    // In the short phone panel neither side may have room, so bring the popover
+    // into view. Not on hover: that would move the row from under the pointer.
+    if (!pinned) return;
+    const popBox = pop.getBoundingClientRect();
+    if (popBox.top < panelBox.top) panel.scrollTop -= panelBox.top - popBox.top;
+    else if (popBox.bottom > panelBox.bottom) panel.scrollTop += popBox.bottom - panelBox.bottom;
+  }, [expanded, pinned]);
 
   useEffect(() => {
     const canvas = canvasRef.current;

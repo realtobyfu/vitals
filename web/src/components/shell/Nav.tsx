@@ -30,7 +30,7 @@ export function Nav() {
               strokeLinecap="round"
             />
           </svg>
-          <span className="font-mono text-[15px] font-semibold tracking-tight text-ink">vitals</span>
+          <span className="font-mono text-[15px] font-semibold tracking-tight text-ink max-[359px]:sr-only">vitals</span>
           <span className="label hidden text-ink-faint sm:inline">gemma-3-4b · L17 SAE</span>
         </Link>
 
