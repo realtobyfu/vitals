@@ -45,6 +45,13 @@ export function HeatStrip({
 
     let base: HTMLCanvasElement | null = null;
     let baseW = 0;
+    let disposed = false;
+
+    // canvas ignores CSS variables in ctx.font, so resolve the family once
+    const mono =
+      getComputedStyle(document.documentElement).getPropertyValue("--font-plex-mono").trim() ||
+      "monospace";
+    const labelFont = `9.5px ${mono}, monospace`;
 
     const plotW = () => canvas.clientWidth - LABEL_W;
     const colX = (i: number) => LABEL_W + (i / Math.max(1, engine.length - 1)) * (plotW() - 1);
@@ -54,8 +61,8 @@ export function HeatStrip({
       const dpr = window.devicePixelRatio || 1;
       const w = canvas.clientWidth;
       base = document.createElement("canvas");
-      base.width = w * dpr;
-      base.height = height * dpr;
+      base.width = Math.round(w * dpr);
+      base.height = Math.round(height * dpr);
       baseW = w;
       const b = base.getContext("2d")!;
       b.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -65,7 +72,7 @@ export function HeatStrip({
         const def = featureById(id);
         const yTop = TOP_PAD + r * ROW_H;
         b.fillStyle = "rgba(124,138,150,0.9)";
-        b.font = "9.5px var(--font-plex-mono), monospace";
+        b.font = labelFont;
         b.textBaseline = "middle";
         const name = def?.name ?? id;
         b.fillText(name.length > 22 ? name.slice(0, 21) + "…" : name, 8, yTop + ROW_H / 2);
@@ -105,7 +112,7 @@ export function HeatStrip({
         b.lineTo(x, height - 4);
         b.stroke();
         b.fillStyle = turn.role === "user" ? "rgba(124,138,150,0.85)" : "rgba(61,214,140,0.75)";
-        b.font = "8px var(--font-plex-mono), monospace";
+        b.font = `8px ${mono}, monospace`;
         b.textBaseline = "alphabetic";
         b.fillText(turn.role === "user" ? "U" : "A", x + 3, 10);
       });
@@ -127,9 +134,13 @@ export function HeatStrip({
       const dpr = window.devicePixelRatio || 1;
       const w = canvas.clientWidth;
       if (w <= 0) return; // not laid out yet; the ResizeObserver will call back
-      if (canvas.width !== w * dpr || canvas.height !== height * dpr) {
-        canvas.width = w * dpr;
-        canvas.height = height * dpr;
+      // canvas sizes are whole numbers: compare rounded, or fractional scaling
+      // (125%, 150%) looks like a resize on every tick
+      const pw = Math.round(w * dpr);
+      const ph = Math.round(height * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw;
+        canvas.height = ph;
         base = null;
       }
       if (!base || baseW !== w) renderBase();
@@ -167,10 +178,20 @@ export function HeatStrip({
     };
 
     composite(engine.current.tokenIndex);
+    // the first draw may beat the webfont; redraw the labels once it is in
+    document.fonts.load(labelFont).then(
+      () => {
+        if (disposed) return;
+        base = null;
+        composite(engine.current.tokenIndex);
+      },
+      () => {}, // keep the fallback font
+    );
     const unsub = engine.subscribe((tick) => composite(tick.tokenIndex));
     const ro = new ResizeObserver(() => composite(engine.current.tokenIndex));
     ro.observe(canvas);
     return () => {
+      disposed = true;
       unsub();
       ro.disconnect();
     };

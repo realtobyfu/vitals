@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { ReplayEngine, PlaybackStatus } from "@/lib/replayEngine";
+import type { PlaybackStatus, Transport } from "@/lib/replayEngine";
 
 const SPEEDS = [1, 2, 4];
 
@@ -10,18 +10,21 @@ function IconButton({
   title,
   children,
   active,
+  ref,
 }: {
   onClick: () => void;
   title: string;
   children: React.ReactNode;
   active?: boolean;
+  ref?: React.Ref<HTMLButtonElement>;
 }) {
   return (
     <button
+      ref={ref}
       onClick={onClick}
       title={title}
       aria-label={title}
-      className={`flex h-8 w-8 items-center justify-center border text-[13px] transition-colors ${
+      className={`flex h-8 w-8 scroll-mt-16 items-center justify-center border text-[13px] transition-colors ${
         active
           ? "border-sig-green/60 bg-panel-2 text-sig-green"
           : "border-line bg-panel text-ink-dim hover:border-line-strong hover:text-ink"
@@ -32,10 +35,22 @@ function IconButton({
   );
 }
 
-export function PlaybackControls({ engine }: { engine: ReplayEngine }) {
+export function PlaybackControls({
+  engine,
+  focusOnMount = false,
+}: {
+  engine: Transport;
+  /** Take focus when mounted: set after a content notice is acknowledged. */
+  focusOnMount?: boolean;
+}) {
   const [status, setStatus] = useState<PlaybackStatus>(engine.getStatus());
   const [speed, setSpeed] = useState(engine.getSpeed());
   const counterRef = useRef<HTMLSpanElement>(null);
+  const playRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (focusOnMount) playRef.current?.focus();
+  }, [focusOnMount]);
 
   useEffect(() => {
     setStatus(engine.getStatus());
@@ -65,7 +80,12 @@ export function PlaybackControls({ engine }: { engine: ReplayEngine }) {
         </svg>
       </IconButton>
 
-      <IconButton onClick={() => engine.toggle()} title={playing ? "Pause" : "Play"} active={playing}>
+      <IconButton
+        ref={playRef}
+        onClick={() => engine.toggle()}
+        title={playing ? "Pause" : "Play"}
+        active={playing}
+      >
         {playing ? (
           <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
             <rect x="1" y="0.5" width="3" height="9" />
