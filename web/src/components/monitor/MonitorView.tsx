@@ -183,7 +183,9 @@ export function MonitorView() {
             <section className="grid-paper flex h-[300px] flex-col border border-line bg-panel lg:h-[540px]">
               <div className="flex items-center justify-between border-b border-line px-4 py-2">
                 <span className="label">Transcript</span>
-                <span className="num text-[10px] text-ink-faint">{replay.model}</span>
+                <span className="num text-[10px] text-ink-faint">
+                  {replay.synthetic ? "authored text, not model output" : replay.model}
+                </span>
               </div>
               <Transcript key={replay.id} engine={engine} />
             </section>

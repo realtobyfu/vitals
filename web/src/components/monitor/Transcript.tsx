@@ -16,6 +16,8 @@ export function Transcript({ engine }: { engine: ReplayEngine }) {
   const caretRef = useRef<HTMLSpanElement>(null);
 
   const turns = engine.replay.turns;
+  // synthetic replies were written by hand; only recordings may carry the model's name
+  const assistantLabel = engine.replay.synthetic ? "Assistant (authored)" : "Gemma";
 
   // cumulative[turn][k] = text of the first k tokens of that turn
   const cumulative = useMemo(
@@ -90,7 +92,7 @@ export function Transcript({ engine }: { engine: ReplayEngine }) {
           >
             <div className="label mb-1.5 flex items-center gap-2">
               <span className={turn.role === "user" ? "text-ink-faint" : "text-sig-green/70"}>
-                {turn.role === "user" ? "User" : "Gemma"}
+                {turn.role === "user" ? "User" : assistantLabel}
               </span>
             </div>
             <p
