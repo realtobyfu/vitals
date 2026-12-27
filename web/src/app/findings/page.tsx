@@ -18,6 +18,23 @@ function H2({ id, children }: { id: string; children: React.ReactNode }) {
   );
 }
 
+const SOURCES = {
+  moore: "https://arxiv.org/abs/2504.18412",
+  korznikov: "https://arxiv.org/abs/2509.22067",
+  gemmaScope:
+    "https://deepmind.google/blog/gemma-scope-2-helping-the-ai-safety-community-deepen-understanding-of-complex-language-model-behavior/",
+  modelCard: "https://huggingface.co/google/gemma-scope-2-4b-it",
+  morrin: "https://doi.org/10.1016/S2215-0366(25)00396-7",
+};
+
+function Ext({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  );
+}
+
 function Feature({ index }: { index: number }) {
   return <a href={discovered(index).neuronpediaUrl}>#{index}</a>;
 }
@@ -45,13 +62,15 @@ export default function FindingsPage() {
       <div className="prose-findings">
         <H2 id="motivation">1 · Motivation</H2>
         <p>
-          Between 2025 and 2026, &ldquo;AI psychosis&rdquo; moved from anecdote to clinical
-          literature: psychiatrists catalogued more than twenty reported cases of chatbots
-          reinforcing users&rsquo; escalating delusional beliefs, and Stanford researchers found
-          chatbots responding unsafely to crisis scenarios at roughly three times the rate of
-          human therapists. The consensus mechanism is <strong>sycophancy</strong>: RLHF-trained
-          models validate rather than challenge, and in a distressed or delusional user,
-          validation compounds turn over turn.
+          Between 2025 and 2026, reports of chatbots reinforcing users&rsquo; delusional beliefs,
+          often called &ldquo;AI psychosis&rdquo; (not a formal diagnosis), moved from the press
+          into psychiatry journals (<Ext href={SOURCES.morrin}>Morrin et al., 2026</Ext>). In one
+          study of simulated symptoms, including delusions and suicidal ideation, models responded
+          inappropriately 20% or more of the time on average, while 16 human therapists responded
+          appropriately 93% of the time (<Ext href={SOURCES.moore}>Moore et al., 2025</Ext>). The
+          authors suggest <strong>sycophancy</strong> as a likely reason models encourage delusional
+          thinking. The concern behind this project is that validation could compound turn over turn;
+          Vitals has not shown that it does.
         </p>
         <p>
           Most proposed defenses treat the model as a black box — output classifiers, guardrail
@@ -64,9 +83,11 @@ export default function FindingsPage() {
         </p>
         <p>
           The project&rsquo;s thesis is deliberately two-sided. <strong>Detection is reliably
-          valuable; intervention is an empirical question.</strong> Recent work (&ldquo;The Rogue
-          Scalpel,&rdquo; 2025) shows activation steering itself can compromise alignment — even
-          steering along random or benign SAE directions measurably increases harmful compliance.
+          valuable; intervention is an empirical question.</strong> Recent work (
+          <Ext href={SOURCES.korznikov}>&ldquo;The Rogue Scalpel,&rdquo; 2025</Ext>) shows activation
+          steering itself can compromise alignment: in its experiments, steering in random directions
+          raised harmful compliance from 0% to 1–13%, and steering benign SAE features showed
+          comparable potential for harm.
           Vitals is built to be able to say &ldquo;this didn&rsquo;t work.&rdquo;
         </p>
 
@@ -100,8 +121,8 @@ export default function FindingsPage() {
         </ul>
         <p>
           <strong>Stages 1–2 ran for real in July 2026</strong> — {DISCOVERY.concepts.length}{" "}
-          contrastive concepts against all {width} layer-17 latents of the IT-finetuned Gemma
-          Scope 2 SAE, then a Neuronpedia cross-check of the top {perConcept} candidates per
+          contrastive concepts against all {width} layer-17 latents of the Gemma Scope 2
+          SAE trained on the instruction-tuned model, then a Neuronpedia cross-check of the top {perConcept} candidates per
           concept ({counts.rows} rows, {counts.distinctFeatures} distinct features, since some
           appear under more than one concept).
         </p>
@@ -226,8 +247,9 @@ export default function FindingsPage() {
           <li>
             <strong>SAE faithfulness.</strong> An earlier draft of this project targeted Gemma 2
             2B with SAEs trained on the <em>base</em> model — a transfer caveat the write-up had
-            to carry. Gemma Scope 2 (March 2026) removed it: the SAEs Vitals uses are fine-tuned
-            on the instruction-tuned model&rsquo;s own activations. The general caveat remains
+            to carry. Gemma Scope 2 (
+            <Ext href={SOURCES.gemmaScope}>December 2025</Ext>) removed it: the SAEs Vitals uses were
+            trained on the instruction-tuned model (<Ext href={SOURCES.modelCard}>model card</Ext>). The general caveat remains
             that any SAE is a lossy dictionary — features are an approximation of the
             model&rsquo;s true computation, not a readout of it.
           </li>
@@ -248,12 +270,49 @@ export default function FindingsPage() {
 
         <H2 id="rogue-scalpel">7 · Why the permanent caveat</H2>
         <p>
-          The Steering Lab carries a banner that never goes away, because the strongest recent
-          finding in this area cuts against the product&rsquo;s own most exciting demo:
+          The Steering Lab carries a banner that never goes away, because a recent finding in this
+          area (<Ext href={SOURCES.korznikov}>&ldquo;The Rogue Scalpel&rdquo;</Ext>) cuts against the product&rsquo;s own most exciting demo:
           interventions on SAE directions are not surgically clean, and the burden of proof sits
           with the intervention, not with the skeptic. A monitored model that fails visibly is
           more useful than a steered model that fails quietly.
         </p>
+
+        <H2 id="references">8 · References</H2>
+        <ul>
+          <li>
+            Moore et al.,{" "}
+            <Ext href={SOURCES.moore}>
+              &ldquo;Expressing stigma and inappropriate responses prevents LLMs from safely
+              replacing mental health providers&rdquo;
+            </Ext>
+            , arXiv 2504.18412, April 2025.
+          </li>
+          <li>
+            Korznikov et al.,{" "}
+            <Ext href={SOURCES.korznikov}>
+              &ldquo;The Rogue Scalpel: Activation Steering Compromises LLM Safety&rdquo;
+            </Ext>
+            , arXiv 2509.22067, September 2025, revised February 2026.
+          </li>
+          <li>
+            Google DeepMind,{" "}
+            <Ext href={SOURCES.gemmaScope}>
+              &ldquo;Gemma Scope 2: helping the AI safety community deepen understanding of complex
+              language model behavior&rdquo;
+            </Ext>
+            , 19 December 2025, and the{" "}
+            <Ext href={SOURCES.modelCard}>gemma-scope-2-4b-it model card</Ext>.
+          </li>
+          <li>
+            Morrin et al.,{" "}
+            <Ext href={SOURCES.morrin}>
+              &ldquo;Artificial intelligence-associated delusions and large language models: risks,
+              mechanisms of delusion co-creation, and safeguarding strategies&rdquo;
+            </Ext>
+            , <em>The Lancet Psychiatry</em> 13, 522–530, June 2026. Only the bibliographic record was
+            checked for this one, not the full text.
+          </li>
+        </ul>
 
         <hr className="my-10 border-line" />
         <p className="font-sans text-[12px] leading-relaxed text-ink-faint">

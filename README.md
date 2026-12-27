@@ -12,12 +12,13 @@ actually make the model safer, or quietly make it worse.
 
 ## Why
 
-RLHF-trained chatbots validate rather than challenge; in a distressed or
-delusional user, validation compounds. Most defenses treat the model as a black
-box. Sparse autoencoders (Gemma Scope) let us watch concepts like *flattery*,
+RLHF-trained chatbots can validate rather than challenge; in a distressed or
+delusional user, that validation may compound. Most defenses treat the model as
+a black box. Sparse autoencoders (Gemma Scope) let us watch concepts like *flattery*,
 *user distress*, or *grandiosity* activate inside the model, token by token,
 before a word is generated. Detection is reliably valuable; intervention is an
-empirical question — recent work ("The Rogue Scalpel," 2025) shows steering can
+empirical question — recent work
+([The Rogue Scalpel](https://arxiv.org/abs/2509.22067), 2025) shows steering can
 itself degrade alignment. Vitals is built to answer that question honestly,
 negative results included.
 

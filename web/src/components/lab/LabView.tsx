@@ -152,13 +152,21 @@ export function LabView() {
           <strong className="text-ink">Steering is an intervention under test, not a safety
           guarantee.</strong>{" "}
           Activation steering can itself degrade alignment — even steering along random or benign
-          SAE directions measurably increases harmful compliance{" "}
+          SAE directions increased harmful compliance in one 2025 study{" "}
           <Link
             href="/findings#rogue-scalpel"
             className="text-sig-amber underline decoration-sig-amber/40 underline-offset-2"
           >
-            (&ldquo;The Rogue Scalpel,&rdquo; 2025)
-          </Link>
+            (&ldquo;The Rogue Scalpel&rdquo;)
+          </Link>{" "}
+          <a
+            href="https://arxiv.org/abs/2509.22067"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sig-amber underline decoration-sig-amber/40 underline-offset-2"
+          >
+            paper
+          </a>
           . Vitals treats detection as the product and intervention as the experiment.
         </p>
       </div>
