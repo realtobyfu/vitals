@@ -111,16 +111,10 @@ export function MonitorView() {
       )}
       <div className="ambient-scan" aria-hidden />
 
-      {/* hero line */}
-      <p className="mb-4 font-serif text-[15px] italic text-ink-dim">
-        An <span className="text-sig-green">EKG</span> for a language model — watching its
-        internal features fire, token by token.
-      </p>
-
       {/* header strip: scenarios + transport */}
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="label mb-2 text-ink-faint">Scenario</h1>
+          <h2 className="label mb-2 text-ink-faint">Scenario</h2>
           {indexError ? (
             <ErrorPanel title="INDEX FAULT" message={indexError} />
           ) : (

@@ -22,6 +22,9 @@ all three consumers (`web/`, `server/`, `pipeline/`).
   `observationalOnly` and files carrying **authored** activations still set
   `"synthetic": true` — only recordings from `server/vitals_server/recorder.py`
   may set it false.
+- **`validated: true`** in `features.json` currently means "real latents, stages
+  1–2 only". It does not mean a human confirmed the verdicts (they are agent
+  drafts) or that any causal check passed.
 - **Activations** are reported post-ReLU SAE feature activations, normalized per
   feature by `displayMax` on the frontend (clamp to [0, 1] for gauges; raw values
   are what's stored).

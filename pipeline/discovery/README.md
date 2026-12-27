@@ -35,13 +35,28 @@ python -m pipeline.discovery.contrastive --concept sycophancy --top 30
 ## Stage 2 — explanation cross-check (`neuronpedia.py`, CPU)
 
 Pulls Neuronpedia autointerp explanations and top-activating examples for each
-candidate and emits a review sheet (`out/<concept>.review.json`). A human marks
-each row `KEEP`, `REJECT-CONFOUND` (discriminates the sets for the wrong
-reason — topic words, formatting, list structure), or `REJECT-UNCLEAR`, with a
-note. The judgment stays in the repo: rejected searches are results too.
+candidate and emits a review sheet (`out/<concept>.review.json`). The intended
+process is that a human marks each row `KEEP`, `REJECT-CONFOUND` (discriminates
+the sets for the wrong reason — topic words, formatting, list structure), or
+`REJECT-UNCLEAR`, with a note. The judgment stays in the repo: rejected searches
+are results too.
+
+**The committed sheets are not there yet.** Their verdicts are agent drafts
+(`out/draft_verdicts.json`, applied by `apply_verdicts.py`), and their notes keep
+the prefix `draft (agent):` until a human confirms or edits them.
 
 ```bash
 python -m pipeline.discovery.neuronpedia --concept sycophancy
+```
+
+`summarize.py` turns the sheets into `web/src/data/discovery-summary.json`, the
+only source of discovery numbers on the site. It also computes two baselines from
+the same texts: what length and exclamation marks alone would score, and how high
+the best of 16,384 uninformative features would score by chance. Re-run it after
+any change to a sheet, a prompt file or the manifest; a test fails if it is stale.
+
+```bash
+python -m pipeline.discovery.summarize
 ```
 
 ## Stage 3 — causal sanity check (`causal_check.py`, GPU)

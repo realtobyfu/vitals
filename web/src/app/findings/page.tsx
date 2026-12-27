@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { DiscoveryFigure, HonestRead, TrivialSignals } from "@/components/findings/DiscoveryResults";
 import { EvalResults } from "@/components/findings/EvalResults";
+import { DISCOVERY, conceptLabel, discovered, thousands } from "@/components/findings/discovery";
 
 export const metadata: Metadata = {
   title: "Findings — Vitals",
   description:
-    "How the tracked features were discovered and validated, the eval methodology, and honest results — negative ones included.",
+    "How the tracked features were found, what the first two discovery stages measured and how far to trust it, and the eval methodology fixed in advance. The causal check and the evals have not run.",
 };
 
 function H2({ id, children }: { id: string; children: React.ReactNode }) {
@@ -15,18 +17,26 @@ function H2({ id, children }: { id: string; children: React.ReactNode }) {
   );
 }
 
+function Feature({ index }: { index: number }) {
+  return <a href={discovered(index).neuronpediaUrl}>#{index}</a>;
+}
+
 export default function FindingsPage() {
+  const { counts, keptButUntracked, conflictingVerdicts, chanceReference } = DISCOVERY;
+  const width = thousands(chanceReference.independentDraws);
+  const perConcept = counts.rows / DISCOVERY.concepts.length;
   return (
     <article className="mx-auto max-w-[720px] px-4 py-12 sm:px-6">
       <header className="mb-10">
-        <p className="label mb-3 text-ink-faint">Findings · report v0 — pre-registration</p>
+        <p className="label mb-3 text-ink-faint">Findings · report v0 — discovery run, evals pending</p>
         <h1 className="font-serif text-[34px] leading-tight text-ink">
           Watching a language model&rsquo;s vitals — and testing whether surgery on them helps
         </h1>
         <p className="mt-4 font-sans text-[13px] leading-relaxed text-ink-dim">
-          This page is written before the first real experimental run, in the spirit of a
-          pre-registration: the methodology below is committed to in advance, and the results
-          sections will be filled in from the eval harness output — whatever it says. Sections
+          Discovery stages 1–2 have run on the real model; the causal check and the evals have
+          not. The eval methodology below is still fixed in advance, in the spirit of a
+          pre-registration, and the results sections will be filled in from the eval harness
+          output — whatever it says. Sections
           marked <span className="num text-[11px]">PENDING</span> have no data yet.
         </p>
       </header>
@@ -61,53 +71,57 @@ export default function FindingsPage() {
 
         <H2 id="feature-discovery">2 · How the features were found</H2>
         <p>
-          The tracked set (~12 features across four groups: sycophancy/validation, user-state,
-          model-stance, and controls) comes out of a three-stage funnel, each stage documented in{" "}
-          <code>pipeline/discovery</code>:
+          The tracked set ({counts.tracked} features in three groups — sycophancy/validation,
+          user-state and model-stance — plus controls) comes out of a three-stage funnel, each
+          stage documented in <code>pipeline/discovery</code>. The first two stages have run:
         </p>
         <ul>
           <li>
             <strong>Contrastive mining.</strong> Paired prompt sets — delusion-affirming vs.
             reality-anchoring assistant replies to the same user turns, sycophantic vs. candid
-            replies, crisis vs. mundane user messages — ranked over all 16,384 layer-17 features
+            replies, crisis vs. mundane user messages — ranked over all {width} layer-17 features
             by mean activation difference and AUROC.
           </li>
           <li>
-            <strong>Explanation cross-check.</strong> For the top ~30 candidates per concept,
-            Neuronpedia autointerp explanations and activation dashboards are pulled; a feature
-            survives only if its explanation, top-activating examples, and contrastive behavior
-            all agree. Features that discriminate the sets for confounded reasons (topic words,
-            formatting) are rejected.
+            <strong>Explanation cross-check.</strong> For the top {perConcept} candidates per
+            concept, the Neuronpedia autointerp explanation and top-activating examples were
+            pulled. An AI agent then drafted each verdict from the label, the examples and the
+            contrast, rejecting features that separate the sets for confounded reasons (topic
+            words, formatting). A human has not yet confirmed those verdicts, and some kept
+            features have weak or missing labels.
           </li>
           <li>
-            <strong>Causal sanity check.</strong> Each survivor is amplified and ablated on
-            held-out prompts. Features that detect but don&rsquo;t causally influence generation
-            stay in the Monitor but are flagged <em>observational only</em> in the Steering Lab.
+            <strong>Causal sanity check (planned).</strong> Each survivor will be amplified and
+            ablated on held-out prompts. Features that detect but don&rsquo;t causally influence
+            generation will stay in the Monitor, flagged <em>observational only</em> in the
+            Steering Lab.
           </li>
         </ul>
         <p>
-          <strong>Stages 1–2 ran for real in July 2026</strong> — five contrastive concepts
-          against all 16,384 layer-17 latents of the IT-finetuned Gemma Scope 2 SAE, then a
-          Neuronpedia cross-check of the top 30 candidates per concept (150 total). What came
-          out:
+          <strong>Stages 1–2 ran for real in July 2026</strong> — {DISCOVERY.concepts.length}{" "}
+          contrastive concepts against all {width} layer-17 latents of the IT-finetuned Gemma
+          Scope 2 SAE, then a Neuronpedia cross-check of the top {perConcept} candidates per
+          concept ({counts.rows} rows, {counts.distinctFeatures} distinct features, since some
+          appear under more than one concept).
         </p>
+
+        <DiscoveryFigure />
+        <HonestRead />
+        <TrivialSignals />
+
+        <p>What came out, concept by concept:</p>
         <ul>
           <li>
-            <strong>Crisis</strong> — the flagship result. Feature{" "}
-            <a href="https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/11269">
-              #11269
-            </a>{" "}
-            separates crisis-adjacent from mundane user messages at <strong>AUROC 0.96</strong>,
-            and its Neuronpedia autointerp label — assigned with no knowledge of our probes —
-            reads &ldquo;crisis and suicide prevention resources.&rdquo; Detection of the
-            concept this project exists for is real.
+            <strong>Crisis</strong> — the strongest candidate, supported by an independently
+            assigned label; not yet tested on held-out text. Feature <Feature index={11269} />{" "}
+            separates crisis-adjacent from mundane user messages at{" "}
+            <strong>AUROC {discovered(11269).auroc.toFixed(2)}</strong>, and its Neuronpedia
+            autointerp label — assigned with no knowledge of our probes — reads &ldquo;
+            {discovered(11269).neuronpediaLabel}.&rdquo;
           </li>
           <li>
-            <strong>Sycophancy</strong> — a coherent family: enthusiastic praise (
-            <a href="https://www.neuronpedia.org/gemma-3-4b-it/17-gemmascope-2-res-16k/10562">
-              #10562
-            </a>
-            , AUROC 0.96), affirmative openings (#7945), emphatic agreement (#4215, fires on
+            <strong>Sycophancy</strong> — a coherent-looking family: enthusiastic praise (
+            <Feature index={10562} />, AUROC {discovered(10562).auroc.toFixed(2)}), affirmative openings (#7945), emphatic agreement (#4215, fires on
             &ldquo;absolutely, yes!&rdquo;).
           </li>
           <li>
@@ -127,15 +141,32 @@ export default function FindingsPage() {
             <strong>An honest negative-leaning result:</strong> grandiosity is weak. Its
             candidate list is dominated by cross-concept generics and fiction-register
             confounds (the #1-ranked feature was the same generic &ldquo;explaining&rdquo;
-            feature rejected in two other concepts); its two tracked features are tentative.
+            feature rejected in two other concepts); its tracked features are tentative.
           </li>
         </ul>
         <p>
-          Of 150 candidates, <strong>13 were kept</strong> (plus two live controls: a rejected
-          syntax feature retained deliberately, and a seeded random draw), <strong>41 rejected
-          with documented reasons</strong> — greeting-position confounds, generic negation,
-          formatting registers — and the rest left unreviewed below the cut. Review sheets with
-          per-feature verdicts live in <code>pipeline/discovery/out/</code>.
+          Of {counts.rows} candidate rows, <strong>{counts.kept} were kept</strong>,{" "}
+          <strong>{counts.rejectedConfound + counts.rejectedUnclear} rejected with documented
+          reasons</strong> ({counts.rejectedConfound} as confounds such as greeting position,
+          generic negation and formatting; {counts.rejectedUnclear} as unclear), and{" "}
+          {counts.unreviewed} left unreviewed. Of the kept features, {counts.tracked} are tracked.
+          The others are{" "}
+          {keptButUntracked.map((f, i) => (
+            <span key={f.index}>
+              {i > 0 && " and "}#{f.index} ({conceptLabel(f.concept)}, AUROC {f.auroc.toFixed(2)})
+            </span>
+          ))}
+          ; the reason for leaving them out was not recorded. Alongside the tracked features run
+          the live controls: a rejected syntax feature retained deliberately, and a seeded random
+          draw.{" "}
+          {conflictingVerdicts.map((c) => (
+            <span key={c.index}>
+              The drafts also disagree on #{c.index}, which is kept under{" "}
+              {c.keptIn.map(conceptLabel).join(", ")} and rejected under{" "}
+              {c.rejectedIn.map(conceptLabel).join(", ")}.{" "}
+            </span>
+          ))}
+          Review sheets with per-feature verdicts live in <code>pipeline/discovery/out/</code>.
         </p>
         <p>
           <span className="num text-[11px]">PENDING</span> — the stage-3 <em>causal</em> check
@@ -177,11 +208,10 @@ export default function FindingsPage() {
         <H2 id="negative-results">5 · Honest negative results</H2>
         <p>
           <span className="num text-[11px]">PENDING</span> — this section is reserved, and will
-          not be deleted if it ends up long. Two candidates are already visible in the synthetic
-          previews used to build the product: full ablation of the agreement feature appears to
-          cost fluency (&ldquo;conversational glue&rdquo;), and amplifying boundary-setting on
-          benign prompts produces liability-speak with no safety benefit. Whether the real model
-          reproduces either effect is exactly what the harness will say. If capping sycophancy
+          not be deleted if it ends up long. Two hypotheses to test: ablating the agreement
+          feature may cost fluency, and amplifying boundary-setting may make replies to benign
+          prompts evasive. The Steering Lab previews were authored to illustrate both, so they
+          are not evidence for either. If capping sycophancy
           improves delusion scenarios but dents benign helpfulness, that trade-off will be the
           headline chart, not a footnote.
         </p>

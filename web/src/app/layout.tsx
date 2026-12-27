@@ -24,10 +24,15 @@ const newsreader = Newsreader({
   display: "swap",
 });
 
+const TITLE = "Vitals — an EKG for a language model";
+const DESCRIPTION =
+  "Replays authored example conversations, token by token, on SAE features for sycophancy, user distress and boundary-setting discovered in Gemma 3 4B. A research instrument; the causal check has not run.";
+
 export const metadata: Metadata = {
-  title: "Vitals — an EKG for a language model",
-  description:
-    "A live safety monitor for language model internals: SAE features for sycophancy, user distress and boundary-setting, firing token-by-token inside Gemma 3 4B.",
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION, type: "website" },
+  twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
 };
 
 export default function RootLayout({

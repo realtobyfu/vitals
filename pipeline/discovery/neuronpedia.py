@@ -1,10 +1,11 @@
 """Stage 2 of the discovery funnel: Neuronpedia explanation cross-check.
 
 For each stage-1 candidate, pulls the autointerp explanation and top activating
-examples from the Neuronpedia API and writes a review sheet. A feature survives
-only if its explanation, top examples, and contrastive behavior agree; the
-keep/reject call is made by a human editing the emitted sheet (the point is a
-documented judgment, not an automated one).
+examples from the Neuronpedia API and writes a review sheet. The intended process:
+a feature survives only if its explanation, top examples, and contrastive behavior
+agree, and a human makes that call by editing the emitted sheet (the point is a
+documented judgment, not an automated one). The sheets committed in out/ hold
+agent-drafted verdicts that no human has confirmed; see out/draft_verdicts.json.
 
     python -m pipeline.discovery.neuronpedia --concept sycophancy
 

@@ -51,7 +51,10 @@ The tracked features in `contracts/features.json` are **real Gemma Scope 2
 latents**, discovered 2026-07 by stages 1–2 of the funnel in
 `pipeline/discovery/` (contrastive mining on real activations + Neuronpedia
 cross-check; review sheets with per-feature verdicts in
-`pipeline/discovery/out/`). The stage-3 causal check is pending, so every
+`pipeline/discovery/out/`). Those verdicts were drafted by an AI agent and no
+human has confirmed them. The AUROCs are in-sample: each concept has 20 positive
+and 20 negative texts, used both to pick the features and to score them. The
+stage-3 causal check is pending, so every
 feature is `observationalOnly` and the Steering Lab stays replay-only. Files
 with `"synthetic": true` carry *authored* conversations and activations from
 `pipeline/synthetic/` — demo choreography on the real feature set, replaced
@@ -67,7 +70,10 @@ cd web && npm install && npm run dev
 cd server && VITALS_FAKE_MODEL=1 uvicorn vitals_server.app:app --reload
 
 # Regenerate synthetic placeholder data
-python3 pipeline/synthetic/generate_replays.py && python3 pipeline/synthetic/validate.py
+python3 -m pipeline.synthetic.generate && python3 -m pipeline.synthetic.validate
+
+# Recompute the discovery numbers shown on the site, after editing a review sheet
+python3 -m pipeline.discovery.summarize
 ```
 
 See `server/README.md` for Modal deployment and `contracts/README.md` for the
