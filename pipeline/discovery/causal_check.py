@@ -28,6 +28,7 @@ import argparse
 import json
 from pathlib import Path
 
+from pipeline.discovery.profiles import GEMMA, PROFILES
 from pipeline.strengths import display_max_from_max_act, resolve_strength
 
 HERE = Path(__file__).resolve().parent
@@ -152,11 +153,11 @@ def generate_with_intervention(model, prompt: str, feature_id: str, mode: str,
 
 
 def load_model(manifest, device: str):
-    from vitals_server.model import GemmaVitalsModel
+    from vitals_server.backends import real_backend
 
     # bf16 on CUDA; MPS and CPU want float32 (bf16 matmuls are patchy on MPS).
     dtype = "bfloat16" if device == "cuda" else "float32"
-    return GemmaVitalsModel(manifest, device=device, dtype=dtype)
+    return real_backend(manifest, device=device, dtype=dtype)
 
 
 def judge_concept_presence(text: str, concept: str) -> int:
@@ -210,18 +211,25 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--concept", required=True)
     ap.add_argument("--review", required=True, help="stage-2 review sheet with KEEP verdicts")
-    ap.add_argument("--amplify-fraction", type=float, default=AMPLIFY_FRACTION,
-                    help="amplify strength as a fraction of each feature's displayMax")
+    ap.add_argument("--amplify-fraction", type=float, default=None,
+                    help=f"default {AMPLIFY_FRACTION} for Gemma, required for other models; "
+                         "amplify strength as a fraction of each feature's displayMax")
     ap.add_argument("--threshold", type=float, default=0.5,
                     help="minimum mean judge-score shift, both directions, to call CAUSAL")
     ap.add_argument("--device", default="cuda", help="cuda | mps | cpu")
     args = ap.parse_args()
 
     review = json.loads(Path(args.review).read_text())
+    if args.amplify_fraction is None:
+        if review.get("model") not in (None, PROFILES[GEMMA].model):
+            # Inkling's SAE authors steered at about 3x a feature's maximum, so the
+            # Gemma default would be far too weak and a null result would mislead.
+            ap.error(f"--amplify-fraction has no default for {review['model']}")
+        args.amplify_fraction = AMPLIFY_FRACTION
     doc = run(args.concept, review, amplify_fraction=args.amplify_fraction,
               threshold=args.threshold, device=args.device)
 
-    out_path = OUT / f"{args.concept}.causal.json"
+    out_path = Path(args.review).resolve().parent / f"{args.concept}.causal.json"
     out_path.write_text(json.dumps(doc, indent=2))
     print(f"wrote {out_path}")
 

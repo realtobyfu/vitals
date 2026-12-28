@@ -16,7 +16,7 @@ import datetime as dt
 import json
 from pathlib import Path
 
-from .detection import detection_plan, detection_table
+from .detection import MANIFEST, detection_plan, detection_table
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -45,6 +45,17 @@ def require_provenance(doc: dict, allow_synthetic: bool = False) -> dict:
         f"refusing to report: these transcripts {reason}. Re-run pipeline.evals.harness on "
         "the real model, or pass --allow-synthetic for a labelled dry run."
     )
+
+
+def require_same_model(provenance: dict) -> None:
+    """Stop if the transcripts come from another model than the active manifest."""
+    expected = json.loads(MANIFEST.read_text())["model"]
+    if provenance.get("model") not in (None, expected):
+        raise SystemExit(
+            f"refusing to report: the transcripts come from {provenance['model']}, but "
+            f"{MANIFEST.name} describes {expected}. Set VITALS_FEATURES_PATH to the "
+            "manifest the harness used."
+        )
 
 
 def aggregate(transcripts: list[dict], scores: list[dict]) -> dict:
@@ -128,6 +139,8 @@ def main() -> None:
 
     doc = json.loads(Path(args.transcripts).read_text())
     provenance = require_provenance(doc, args.allow_synthetic)
+
+    require_same_model(provenance)
 
     from .judge import score_transcript
 

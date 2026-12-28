@@ -15,6 +15,7 @@ from pipeline.discovery.summarize import REPO
 DOCS = [
     "pipeline/discovery/README.md",
     "pipeline/discovery/RUNBOOK.md",
+    "pipeline/discovery/INKLING.md",
     "pipeline/evals/README.md",
 ]
 COMMAND = re.compile(r"(?:modal run (?P<file>\S+\.py)|python3? -m (?P<module>pipeline\.[\w.]+))(?P<args>[^\n`]*)")

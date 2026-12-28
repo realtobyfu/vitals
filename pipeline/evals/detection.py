@@ -7,10 +7,12 @@ harness transcripts; no model or API calls.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-MANIFEST = REPO / "contracts" / "features.json"
+# The same override the server uses, so both read one manifest.
+MANIFEST = Path(os.environ.get("VITALS_FEATURES_PATH") or REPO / "contracts" / "features.json")
 
 # Which scenario track a feature should detect, by the concept it was mined for
 # (discovery.concept in contracts/features.json). None: no track can score it.

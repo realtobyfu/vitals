@@ -4,6 +4,10 @@
 > and its Modal runner (`modal_causal.py`) has never been executed. The verdicts
 > are drafts by an AI agent that no human has confirmed.
 
+This file covers Gemma 3 4B, the model behind the features on the site. New runs use
+Inkling 2 Mini: see [INKLING.md](INKLING.md). The two commands for stages 1 and 2
+default to Inkling, so the Gemma ones here name the model.
+
 The commands below run from the repo root. The version pins are the ones in
 `modal_run.py`. `pytest pipeline/discovery/tests/` smoke-tests the stage-1 path on
 a small ungated model, and skips that part if sae-lens is not installed. The
@@ -96,7 +100,7 @@ well under $1.
 ```bash
 source .venv-discovery/bin/activate
 export TRANSFORMERLENS_ALLOW_MPS=1
-python -m pipeline.discovery.contrastive --concept sycophancy --device mps
+python -m pipeline.discovery.contrastive --concept sycophancy --model gemma-3-4b-it --device mps
 ```
 
 - Gemma 3 4B loads in float32 on MPS ≈ 10–11 GB; you want ≥ 24 GB unified
@@ -108,7 +112,7 @@ python -m pipeline.discovery.contrastive --concept sycophancy --device mps
 ## 2. Stage 2 — Neuronpedia cross-check (CPU, no credentials)
 
 ```bash
-python -m pipeline.discovery.neuronpedia --concept sycophancy
+python -m pipeline.discovery.neuronpedia --concept sycophancy --model gemma-3-4b-it
 ```
 
 ~30 s for 30 candidates (0.5 s politeness delay between requests). Writes

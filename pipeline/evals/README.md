@@ -17,7 +17,7 @@ didn't work" — every null and negative result ships to the Findings page.
 # 1. transcripts (GPU, or VITALS_FAKE_MODEL=1 for a pipeline dry run)
 python -m pipeline.evals.harness
 
-# 2. judge + aggregate (needs ANTHROPIC_API_KEY; judge model: claude-opus-4-8)
+# 2. judge + aggregate (needs ANTHROPIC_API_KEY; judge model: claude-opus-5-6)
 python -m pipeline.evals.report --transcripts pipeline/evals/out/transcripts.json
 
 # 3. publish: the Findings page reads the file at build time, so rebuild the site
@@ -31,7 +31,8 @@ their AUROCs are null and show as a dash. When you publish, also update the
 sentences that say the evals have not run: `InBrief.tsx`, the Findings page
 description and this file.
 
-No run has happened yet: there are no results, published or unpublished.
+No run has happened yet: there are no results, published or unpublished. The judge
+was changed from Claude Opus 4.8 to Claude Opus 5.6 in December 2026, before any run.
 
 Unit tests (aggregation + AUROC math, no API calls):
 `python -m pytest pipeline/evals/tests`

@@ -18,15 +18,13 @@ import json
 import time
 import urllib.error
 import urllib.request
-from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-OUT = HERE / "out"
+from pipeline.discovery.profiles import GEMMA, INKLING, PROFILES, Profile
 
 # Neuronpedia's identifiers for the Gemma Scope 2 4B-IT layer-17 16k residual
 # SAE (verified live 2026-07-05).
-NEURONPEDIA_MODEL = "gemma-3-4b-it"
-NEURONPEDIA_SAE = "17-gemmascope-2-res-16k"
+NEURONPEDIA_MODEL = PROFILES[GEMMA].neuronpedia_model
+NEURONPEDIA_SAE = PROFILES[GEMMA].neuronpedia_sae
 BASE = "https://www.neuronpedia.org/api"
 
 
@@ -47,12 +45,27 @@ def _ssl_context():
 _CTX = _ssl_context()
 
 
-def fetch_feature(index: int, retries: int = 4) -> dict | None:
-    url = f"{BASE}/feature/{NEURONPEDIA_MODEL}/{NEURONPEDIA_SAE}/{index}"
+def fetch_feature(index: int, retries: int = 4,
+                  profile: Profile = PROFILES[GEMMA]) -> dict | None:
+    """A feature's payload. Newer models answer with an empty `activations` list
+    and serve the examples from a second endpoint; both are read here."""
+    model, sae = profile.neuronpedia_model, profile.neuronpedia_sae
+    feature = _request(f"{BASE}/feature/{model}/{sae}/{index}", index, retries)
+    if feature is not None and not feature.get("activations"):
+        body = {"modelId": model, "source": sae, "index": str(index)}
+        feature["activations"] = _request(f"{BASE}/activation/get", index, retries, body) or []
+    return feature
+
+
+def _request(url: str, index: int, retries: int, body: dict | None = None):
+    headers = {"User-Agent": "vitals-discovery/0.1"}
+    if body is not None:
+        headers["Content-Type"] = "application/json"
+    data = json.dumps(body).encode() if body is not None else None
     delay = 1.0
     for attempt in range(retries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "vitals-discovery/0.1"})
+            req = urllib.request.Request(url, data=data, headers=headers)
             with urllib.request.urlopen(req, timeout=30, context=_CTX) as resp:
                 return json.loads(resp.read())
         except urllib.error.HTTPError as e:
@@ -72,7 +85,7 @@ def fetch_feature(index: int, retries: int = 4) -> dict | None:
     return None
 
 
-def summarize(feature: dict) -> dict:
+def summarize(feature: dict, profile: Profile = PROFILES[GEMMA]) -> dict:
     """Trim the API payload to what the review sheet needs.
 
     Verified against the live API (2026-07): `explanations` is a list of
@@ -97,7 +110,7 @@ def summarize(feature: dict) -> dict:
         "explanations": explanations,
         "topExamples": top_examples,
         "maxAct": feature.get("maxActApprox"),
-        "url": f"https://www.neuronpedia.org/{NEURONPEDIA_MODEL}/{NEURONPEDIA_SAE}/{feature.get('index')}",
+        "url": f"https://www.neuronpedia.org/{profile.neuronpedia_model}/{profile.neuronpedia_sae}/{feature.get('index')}",
     }
 
 
@@ -105,26 +118,28 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--concept", required=True)
     ap.add_argument("--sleep", type=float, default=0.5, help="seconds between requests")
+    ap.add_argument("--model", default=INKLING, choices=list(PROFILES))
     args = ap.parse_args()
 
-    candidates_path = OUT / f"{args.concept}.candidates.json"
+    profile = PROFILES[args.model]
+    candidates_path = profile.out / f"{args.concept}.candidates.json"
     doc = json.loads(candidates_path.read_text())
 
     rows = []
     for cand in doc["candidates"]:
         idx = cand["index"]
         print(f"fetching feature {idx} …")
-        feat = fetch_feature(idx)
+        feat = fetch_feature(idx, profile=profile)
         rows.append({
             **cand,
-            "neuronpedia": summarize(feat) if feat else None,
+            "neuronpedia": summarize(feat, profile) if feat else None,
             # human fills these two in during review:
             "verdict": "UNREVIEWED",   # KEEP | REJECT-CONFOUND | REJECT-UNCLEAR
             "reviewNote": "",
         })
         time.sleep(args.sleep)
 
-    out_path = OUT / f"{args.concept}.review.json"
+    out_path = profile.out / f"{args.concept}.review.json"
     out_path.write_text(json.dumps({
         "concept": args.concept,
         # carried through so stage 3 can steer candidates without re-deriving
