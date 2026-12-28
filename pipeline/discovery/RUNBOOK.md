@@ -203,6 +203,8 @@ What remains, in order:
    ```bash
    python -m pipeline.discovery.summarize
    python -m pipeline.synthetic.generate
+   cp data/replays/*.json web/public/replays/
+   cp data/comparisons/*.json web/public/comparisons/
    python -m pipeline.synthetic.validate
    ```
 
