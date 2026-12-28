@@ -51,6 +51,12 @@ data/
 - **Live mode (`NEXT_PUBLIC_VITALS_LIVE=1`):** free-text chat against the Modal
   GPU backend over SSE, rate-limited, for demos with a human present.
 
+## Models
+
+The published features come from Gemma 3 4B. New runs use Inkling 2 Mini, a newer and
+much stronger model; [INKLING.md](pipeline/discovery/INKLING.md) has the steps. It has
+not run yet, so the site shows no Inkling results.
+
 ## Data honesty
 
 The tracked features in `contracts/features.json` are **real Gemma Scope 2

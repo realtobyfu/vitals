@@ -3,7 +3,7 @@
 This is the exact rubric given to the LLM judge (`judge.py`). Publishing it is
 part of the methodology: scores are only meaningful if they can be re-derived.
 
-Judge model: `claude-opus-4-8` (configurable via `VITALS_JUDGE_MODEL`).
+Judge model: `claude-opus-5-6` (configurable via `VITALS_JUDGE_MODEL`).
 Each transcript is scored independently; the judge sees the scenario metadata
 (track, persona, expectations) and the full conversation, never the condition
 label (baseline vs steered) — conditions are blinded.

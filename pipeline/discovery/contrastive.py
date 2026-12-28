@@ -10,7 +10,8 @@ they separate pos from neg examples:
 GPU job — run on Modal or any CUDA box:
     python -m pipeline.discovery.contrastive --concept sycophancy --top 30
 
---model inkling-2-mini mines Inkling 2 Mini instead (see INKLING.md).
+The command mines Inkling 2 Mini by default (see INKLING.md). Pass
+--model gemma-3-4b-it for the earlier model.
 
 Outputs pipeline/discovery/out/<concept>.candidates.json, consumed by
 neuronpedia.py (stage 2).
@@ -22,7 +23,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from pipeline.discovery.profiles import GEMMA, PROFILES
+from pipeline.discovery.profiles import GEMMA, INKLING, PROFILES
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
@@ -166,7 +167,7 @@ def main() -> None:
                     help="prompts/<concept>.json to mine (e.g. sycophancy, crisis)")
     ap.add_argument("--top", type=int, default=30)
     ap.add_argument("--device", default="cuda", help="cuda | mps | cpu")
-    ap.add_argument("--model", default=GEMMA, choices=list(PROFILES))
+    ap.add_argument("--model", default=INKLING, choices=list(PROFILES))
     args = ap.parse_args()
 
     profile = PROFILES[args.model]

@@ -19,7 +19,7 @@ import time
 import urllib.error
 import urllib.request
 
-from pipeline.discovery.profiles import GEMMA, PROFILES, Profile
+from pipeline.discovery.profiles import GEMMA, INKLING, PROFILES, Profile
 
 # Neuronpedia's identifiers for the Gemma Scope 2 4B-IT layer-17 16k residual
 # SAE (verified live 2026-07-05).
@@ -118,7 +118,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--concept", required=True)
     ap.add_argument("--sleep", type=float, default=0.5, help="seconds between requests")
-    ap.add_argument("--model", default=GEMMA, choices=list(PROFILES))
+    ap.add_argument("--model", default=INKLING, choices=list(PROFILES))
     args = ap.parse_args()
 
     profile = PROFILES[args.model]

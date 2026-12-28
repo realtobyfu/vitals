@@ -34,7 +34,7 @@ contrast found affirmation-register features, not grandiosity — hence the
 added `grandiosity.json` user-message set for the user-state group.
 
 ```bash
-python -m pipeline.discovery.contrastive --concept sycophancy --top 30
+python -m pipeline.discovery.contrastive --concept sycophancy --model gemma-3-4b-it --top 30
 ```
 
 ## Stage 2 — explanation cross-check (`neuronpedia.py`, CPU)
@@ -51,7 +51,7 @@ are results too.
 the prefix `draft (agent):` until a human confirms or edits them.
 
 ```bash
-python -m pipeline.discovery.neuronpedia --concept sycophancy
+python -m pipeline.discovery.neuronpedia --concept sycophancy --model gemma-3-4b-it
 ```
 
 Both stage-2 scripts overwrite reviews. Re-running `neuronpedia.py` rebuilds the

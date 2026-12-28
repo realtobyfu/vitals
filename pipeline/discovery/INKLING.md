@@ -4,7 +4,9 @@
 > randomly initialised model with the same architecture. There are no Inkling
 > candidates, review sheets or features yet.
 
-The aim is a second model for the same question: do features found on contrastive
+Inkling 2 Mini is the model for new runs. The site and `contracts/features.json` still
+describe Gemma 3 4B, because its features are the only ones found so far. The aim is
+to ask a newer model the same question: do features found on contrastive
 texts detect the same thing in new conversations? The mining texts, ranking code,
 scenarios and scoring are the ones used for Gemma.
 

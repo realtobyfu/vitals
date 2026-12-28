@@ -17,7 +17,7 @@ import random
 from pathlib import Path
 
 from pipeline.discovery.neuronpedia import fetch_feature, summarize
-from pipeline.discovery.profiles import GEMMA, PROFILES, Profile
+from pipeline.discovery.profiles import GEMMA, INKLING, PROFILES, Profile
 from pipeline.strengths import display_max_from_max_act
 
 REPO = Path(__file__).resolve().parents[2]
@@ -99,7 +99,7 @@ def build(profile: Profile, sheets: dict[str, dict], control: tuple[int, dict]) 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--model", required=True, choices=[m for m in PROFILES if m != GEMMA])
+    ap.add_argument("--model", default=INKLING, choices=[m for m in PROFILES if m != GEMMA])
     args = ap.parse_args()
 
     profile = PROFILES[args.model]
