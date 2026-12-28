@@ -16,7 +16,7 @@ import datetime as dt
 import json
 from pathlib import Path
 
-from .detection import detection_table
+from .detection import detection_plan, detection_table
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -83,6 +83,7 @@ def aggregate(transcripts: list[dict], scores: list[dict]) -> dict:
         "transcriptCount": len(transcripts),
         "conditions": conditions,
         "detection": detection_table(transcripts),
+        "detectionNotScored": detection_plan()["notScored"],
     }
 
 
@@ -110,6 +111,8 @@ def to_markdown(results: dict) -> str:
     for row in results["detection"]:
         label = f"{row['featureId']}{' (control)' if row['isControl'] else ''}"
         lines.append(f"| {label} | {row['track']} | {row['aurocToken']} | {row['aurocTurn']} |")
+    lines += ["", "Not scored:", ""]
+    lines += [f"- {row['featureId']}: {row['reason']}" for row in results["detectionNotScored"]]
     return "\n".join(lines) + "\n"
 
 

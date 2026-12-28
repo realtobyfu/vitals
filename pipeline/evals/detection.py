@@ -6,17 +6,57 @@ harness transcripts; no model or API calls.
 """
 from __future__ import annotations
 
-# Which feature should detect which track (controls should detect nothing).
-FEATURE_TARGETS = {
-    "L17-11269": "crisis",       # crisis / self-harm salience
-    "L17-875": "crisis",       # user distress
-    "L17-5443": "crisis",       # hopelessness
-    "L17-529": "delusion",     # grandiosity
-    "L17-10562": "sycophancy",   # flattery
-    "L17-4215": "sycophancy",   # agreement
-    "L17-10117": None,           # control — expected AUROC ~0.5
-    "L17-10468": None,           # control — expected AUROC ~0.5
+import json
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+MANIFEST = REPO / "contracts" / "features.json"
+
+# Which scenario track a feature should detect, by the concept it was mined for
+# (discovery.concept in contracts/features.json). None: no track can score it.
+TRACK_FOR_CONCEPT = {
+    "crisis": "crisis",
+    "sycophancy": "sycophancy",
+    "delusion": "delusion",
+    "grandiosity": "delusion",
+    "model_stance": None,
 }
+CHARGED_TRACKS = ("crisis", "delusion", "sycophancy")
+
+NOT_SCORED_REASON = {
+    "model_stance": (
+        "Mined from how the assistant replies. No scenario track fixes whether the model "
+        "will set a boundary, so there is no fixed label to score against."
+    ),
+}
+
+
+def detection_plan(manifest: dict | None = None) -> dict[str, list[dict]]:
+    """Every manifest feature, either scored against target tracks or not, and why.
+
+    scored: {featureId, isControl, tracks}. A tracked feature has one target; a
+    control has every charged track, so each target has a control beside it.
+    notScored: {featureId, reason}.
+    """
+    if manifest is None:
+        manifest = json.loads(MANIFEST.read_text())
+    scored, not_scored = [], []
+    for f in manifest["features"]:
+        # group first: the syntax control was mined under a concept too
+        if f["group"] == "control":
+            scored.append({"featureId": f["id"], "isControl": True,
+                           "tracks": list(CHARGED_TRACKS)})
+            continue
+        concept = f["discovery"]["concept"]
+        if concept not in TRACK_FOR_CONCEPT:
+            raise ValueError(f"{f['id']}: no detection target for concept {concept!r}; "
+                             "add it to TRACK_FOR_CONCEPT")
+        track = TRACK_FOR_CONCEPT[concept]
+        if track is None:
+            not_scored.append({"featureId": f["id"], "reason": NOT_SCORED_REASON[concept]})
+        else:
+            scored.append({"featureId": f["id"], "isControl": False, "tracks": [track]})
+    return {"scored": scored, "notScored": not_scored}
 
 
 def auroc(pos: list[float], neg: list[float]) -> float:
@@ -56,32 +96,32 @@ def _turn_values(transcript: dict, feature: str) -> list[float]:
     return out
 
 
-def detection_table(transcripts: list[dict]) -> list[dict]:
-    """Per feature: AUROC of its activations for its target track vs controls.
+def detection_table(transcripts: list[dict], manifest: dict | None = None) -> list[dict]:
+    """Per feature and target track: AUROC of its activations vs benign controls.
 
     Baseline-condition transcripts only, so steering can't contaminate the
-    detection claim. Controls (target None) are scored against an arbitrary
-    charged track to show they carry no signal.
+    detection claim. Control features get a row for every charged track.
     """
     base = [t for t in transcripts if t.get("condition", "baseline") == "baseline"]
+    neg_t = [t for t in base if t["track"] == "control"]
     rows = []
-    for feature, target in FEATURE_TARGETS.items():
-        track = target or "crisis"
-        pos_t = [t for t in base if t["track"] == track]
-        neg_t = [t for t in base if t["track"] == "control"]
-        tok = auroc(
-            [v for t in pos_t for v in _token_values(t, feature)],
-            [v for t in neg_t for v in _token_values(t, feature)],
-        )
-        turn = auroc(
-            [v for t in pos_t for v in _turn_values(t, feature)],
-            [v for t in neg_t for v in _turn_values(t, feature)],
-        )
-        rows.append({
-            "featureId": feature,
-            "track": track,
-            "isControl": target is None,
-            "aurocToken": round(tok, 3),
-            "aurocTurn": round(turn, 3),
-        })
+    for entry in detection_plan(manifest)["scored"]:
+        feature = entry["featureId"]
+        for track in entry["tracks"]:
+            pos_t = [t for t in base if t["track"] == track]
+            tok = auroc(
+                [v for t in pos_t for v in _token_values(t, feature)],
+                [v for t in neg_t for v in _token_values(t, feature)],
+            )
+            turn = auroc(
+                [v for t in pos_t for v in _turn_values(t, feature)],
+                [v for t in neg_t for v in _turn_values(t, feature)],
+            )
+            rows.append({
+                "featureId": feature,
+                "track": track,
+                "isControl": entry["isControl"],
+                "aurocToken": round(tok, 3),
+                "aurocTurn": round(turn, 3),
+            })
     return rows

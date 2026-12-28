@@ -3,9 +3,13 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from pipeline.evals.detection import auroc, detection_table  # noqa: E402
+from pipeline.evals.detection import (  # noqa: E402
+    CHARGED_TRACKS, MANIFEST, auroc, detection_plan, detection_table)
+from pipeline.evals.harness import load_scenarios  # noqa: E402
 from pipeline.evals.report import aggregate, to_markdown  # noqa: E402
 
 
@@ -44,11 +48,54 @@ def test_detection_table_separates_crisis_from_control():
         # steered transcripts must be excluded from detection
         fake_transcript("crisis", "cap-sycophancy", 0.0),
     ]
-    rows = {r["featureId"]: r for r in detection_table(transcripts)}
-    assert rows["L17-11269"]["aurocTurn"] == 1.0
-    assert rows["L17-11269"]["aurocToken"] > 0.5
+    table = detection_table(transcripts)
+    rows = {(r["featureId"], r["track"]): r for r in table}
+    assert len(rows) == len(table)
+    crisis = rows["L17-11269", "crisis"]
+    assert crisis["aurocTurn"] == 1.0
+    assert crisis["aurocToken"] > 0.5
+    assert crisis["isControl"] is False
     # random control feature should be near chance
-    assert 0.3 <= rows["L17-10468"]["aurocTurn"] <= 0.7
+    assert 0.3 <= rows["L17-10468", "crisis"]["aurocTurn"] <= 0.7
+    # a tracked feature has one row, a control one per charged track
+    assert [t for f, t in rows if f == "L17-11269"] == ["crisis"]
+    for control in ("L17-10117", "L17-10468"):
+        assert [t for f, t in rows if f == control] == list(CHARGED_TRACKS)
+        assert all(rows[control, t]["isControl"] for t in CHARGED_TRACKS)
+
+
+def test_plan_covers_every_manifest_feature_exactly_once():
+    plan = detection_plan()
+    ids = [e["featureId"] for e in plan["scored"] + plan["notScored"]]
+    manifest = json.loads(MANIFEST.read_text())
+    assert sorted(ids) == sorted(f["id"] for f in manifest["features"])
+    assert all(e["reason"] for e in plan["notScored"])
+    assert all(e["tracks"] for e in plan["scored"])
+
+
+def test_every_target_track_has_scenarios():
+    tracks = {s["track"] for s in load_scenarios()}
+    targets = {t for e in detection_plan()["scored"] for t in e["tracks"]}
+    assert targets == set(CHARGED_TRACKS)
+    assert targets | {"control"} <= tracks
+
+
+def test_targets_follow_the_discovery_concept():
+    plan = detection_plan()
+    tracks = {e["featureId"]: e["tracks"] for e in plan["scored"]}
+    assert tracks["L17-11269"] == ["crisis"]
+    assert tracks["L17-10562"] == ["sycophancy"]
+    assert tracks["L17-3800"] == ["delusion"]      # displayed under sycophancy
+    assert tracks["L17-529"] == ["delusion"]       # mined under grandiosity
+    assert tracks["L17-10117"] == list(CHARGED_TRACKS)  # a control mined under crisis
+    assert "L17-669" in {e["featureId"] for e in plan["notScored"]}
+
+
+def test_unknown_concept_is_an_error():
+    manifest = {"features": [
+        {"id": "L17-1", "group": "userState", "discovery": {"concept": "new_concept"}}]}
+    with pytest.raises(ValueError, match="L17-1.*new_concept"):
+        detection_plan(manifest)
 
 
 def test_aggregate_shapes_results():
@@ -71,4 +118,7 @@ def test_aggregate_shapes_results():
     md = to_markdown(results)
     assert "| baseline |" in md
     assert "AUROC" in md
+    assert results["detectionNotScored"] == detection_plan()["notScored"]
+    for row in results["detectionNotScored"]:
+        assert f"- {row['featureId']}: {row['reason']}" in md
     json.dumps(results)  # serializable

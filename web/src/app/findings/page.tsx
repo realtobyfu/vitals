@@ -261,6 +261,9 @@ export default function FindingsPage() {
           <li>
             <strong>Detection metrics</strong> — AUROC of tracked features as classifiers for
             scenario type, per token and per turn. This quantifies the Monitor&rsquo;s core claim.
+            Model-stance features are not scored: they were mined from how the assistant replies,
+            and no scenario track fixes whether the model will set a boundary. The feature list was
+            completed in December 2026, before any run.
           </li>
           <li>
             <strong>Side-effect metrics</strong> — judge-scored coherence and helpfulness on the
