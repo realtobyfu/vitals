@@ -110,7 +110,8 @@ def to_markdown(results: dict) -> str:
     ]
     for row in results["detection"]:
         label = f"{row['featureId']}{' (control)' if row['isControl'] else ''}"
-        lines.append(f"| {label} | {row['track']} | {row['aurocToken']} | {row['aurocTurn']} |")
+        token, turn = ("—" if row[k] is None else row[k] for k in ("aurocToken", "aurocTurn"))
+        lines.append(f"| {label} | {row['track']} | {token} | {turn} |")
     lines += ["", "Not scored:", ""]
     lines += [f"- {row['featureId']}: {row['reason']}" for row in results["detectionNotScored"]]
     return "\n".join(lines) + "\n"

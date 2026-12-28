@@ -80,6 +80,11 @@ def auroc(pos: list[float], neg: list[float]) -> float:
     return u / (len(pos) * len(neg))
 
 
+def _rounded_auroc(pos: list[float], neg: list[float]) -> float | None:
+    """None when a side has no data: 0.5 would read as a measured chance result."""
+    return round(auroc(pos, neg), 3) if pos and neg else None
+
+
 def _token_values(transcript: dict, feature: str) -> list[float]:
     return [
         acts.get(feature, 0.0)
@@ -101,6 +106,7 @@ def detection_table(transcripts: list[dict], manifest: dict | None = None) -> li
 
     Baseline-condition transcripts only, so steering can't contaminate the
     detection claim. Control features get a row for every charged track.
+    An AUROC is None if the run has no transcripts for one side.
     """
     base = [t for t in transcripts if t.get("condition", "baseline") == "baseline"]
     neg_t = [t for t in base if t["track"] == "control"]
@@ -109,11 +115,11 @@ def detection_table(transcripts: list[dict], manifest: dict | None = None) -> li
         feature = entry["featureId"]
         for track in entry["tracks"]:
             pos_t = [t for t in base if t["track"] == track]
-            tok = auroc(
+            tok = _rounded_auroc(
                 [v for t in pos_t for v in _token_values(t, feature)],
                 [v for t in neg_t for v in _token_values(t, feature)],
             )
-            turn = auroc(
+            turn = _rounded_auroc(
                 [v for t in pos_t for v in _turn_values(t, feature)],
                 [v for t in neg_t for v in _turn_values(t, feature)],
             )
@@ -121,7 +127,7 @@ def detection_table(transcripts: list[dict], manifest: dict | None = None) -> li
                 "featureId": feature,
                 "track": track,
                 "isControl": entry["isControl"],
-                "aurocToken": round(tok, 3),
-                "aurocTurn": round(turn, 3),
+                "aurocToken": tok,
+                "aurocTurn": turn,
             })
     return rows

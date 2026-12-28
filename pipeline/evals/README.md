@@ -26,6 +26,11 @@ cp pipeline/evals/out/results.json web/public/evals/results.json
 cd web && npm run build
 ```
 
+Publish only a full run. With `--max-scenarios`, some tracks can have no transcripts;
+their AUROCs are null and show as a dash. When you publish, also update the
+sentences that say the evals have not run: `InBrief.tsx`, the Findings page
+description and this file.
+
 No run has happened yet: there are no results, published or unpublished.
 
 Unit tests (aggregation + AUROC math, no API calls):

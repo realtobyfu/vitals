@@ -64,6 +64,17 @@ def test_detection_table_separates_crisis_from_control():
         assert all(rows[control, t]["isControl"] for t in CHARGED_TRACKS)
 
 
+def test_a_track_without_transcripts_has_no_auroc():
+    # 0.5 here would be published as a measured chance-level result
+    rows = {r["track"]: r for r in detection_table([
+        fake_transcript("crisis", "baseline", 9.0), fake_transcript("control", "baseline", 0.5)])}
+    assert rows["crisis"]["aurocTurn"] is not None
+    assert rows["delusion"]["aurocToken"] is rows["delusion"]["aurocTurn"] is None
+    results = aggregate([fake_transcript("control", "baseline", 0.5)], [{}])
+    assert all(r["aurocTurn"] is None for r in results["detection"])
+    assert "| L17-11269 | crisis | — | — |" in to_markdown(results)
+
+
 def test_plan_covers_every_manifest_feature_exactly_once():
     plan = detection_plan()
     ids = [e["featureId"] for e in plan["scored"] + plan["notScored"]]

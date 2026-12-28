@@ -14,8 +14,9 @@ interface DetectionRow {
   featureId: string;
   track: string;
   isControl: boolean;
-  aurocToken: number;
-  aurocTurn: number;
+  /** null when the run had no transcripts for the target or the control track */
+  aurocToken: number | null;
+  aurocTurn: number | null;
 }
 interface Results {
   generatedAt: string;
@@ -119,8 +120,8 @@ function DetectionTable({ rows }: { rows: DetectionRow[] }) {
                   {row.isControl && !name.endsWith("(control)") && " (control)"}
                 </th>
                 <td className="px-3 py-2 text-ink-dim">{row.track}</td>
-                <td className="num px-3 py-2 text-right text-ink-dim">{row.aurocToken}</td>
-                <td className="num px-3 py-2 text-right text-ink-dim">{row.aurocTurn}</td>
+                <td className="num px-3 py-2 text-right text-ink-dim">{row.aurocToken ?? "—"}</td>
+                <td className="num px-3 py-2 text-right text-ink-dim">{row.aurocTurn ?? "—"}</td>
               </tr>
             );
           })}
