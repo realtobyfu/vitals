@@ -1,16 +1,17 @@
-import type { Metadata } from "next";
 import { DiscoveryFigure, HonestRead, TrivialSignals } from "@/components/findings/DiscoveryResults";
 import { InBrief } from "@/components/findings/InBrief";
 import { TopExamples } from "@/components/findings/TopExamples";
 import { EvalResults } from "@/components/findings/EvalResults";
 import { REPO_URL } from "@/lib/links";
+import { pageMetadata } from "@/lib/metadata";
 import { DISCOVERY, conceptLabel, discovered, thousands } from "@/components/findings/discovery";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Findings — Vitals",
   description:
     "How the tracked features were found, what the first two discovery stages measured and how far to trust it, and the eval methodology fixed in advance. The causal check and the evals have not run.",
-};
+  path: "/findings",
+});
 
 const SECTIONS = {
   motivation: "1 · Motivation",
