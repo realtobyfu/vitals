@@ -1,4 +1,4 @@
-import { DISCOVERY, conceptLabel, discovered, setSizes } from "./discovery";
+import { DISCOVERY, conceptLabel, discovered, setSizes, thousands } from "./discovery";
 
 const LINK =
   "text-sig-blue underline decoration-sig-blue/40 underline-offset-2 hover:decoration-sig-blue";
@@ -27,16 +27,18 @@ export function InBrief() {
         <>
           Feature #{strongest.index} ({strongest.name}) separates crisis-related from everyday user
           messages at <strong className="font-semibold text-ink">AUROC {strongest.auroc.toFixed(2)}</strong>{" "}
-          on {setSizes} texts. Those are the same texts used to select it; there is no held-out set.
+          (0.5 is a coin flip, 1 is perfect) on {setSizes} texts. Those are the same texts used to select it; there is no held-out set.
         </>
       ),
     },
     {
-      label: "The rest",
+      label: "All tracked",
       body: (
         <>
-          {above.length} of {DISCOVERY.counts.tracked} tracked features clear the chance line. The
-          others that clear it come from the {listed([...otherConcepts])} sets, where text length or
+          {above.length} of {DISCOVERY.counts.tracked} tracked features clear the chance line,
+          the level that the best of {thousands(DISCOVERY.chanceReference.independentDraws)}{" "}
+          uninformative features would rarely reach. Apart from #{strongest.index}, they come from the{" "}
+          {listed([...otherConcepts])} sets, where text length or
           &ldquo;!&rdquo; count alone also separates the texts strongly, so they may be tracking
           those cues. The crisis set is the best controlled for these two cues; other differences,
           such as topic words, were not checked.
