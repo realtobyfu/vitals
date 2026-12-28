@@ -1,8 +1,14 @@
-# Discovery funnel RUNBOOK — from zero credentials to validated features
+# Discovery funnel RUNBOOK — from zero credentials to a causal check
 
-Everything below is copy-pasteable. The code itself is already API-verified
-against sae-lens 5.11 / transformer-lens 2.18 and smoke-tested on CPU and MPS
-(`pytest pipeline/discovery/tests/`); the only things missing are credentials.
+> **Status:** stages 1–2 ran on the real model in July 2026. Stage 3 has not run,
+> and its Modal runner (`modal_causal.py`) has never been executed. The verdicts
+> are drafts by an AI agent that no human has confirmed.
+
+The commands below run from the repo root. The version pins are the ones in
+`modal_run.py`. `pytest pipeline/discovery/tests/` smoke-tests the stage-1 path on
+a small ungated model, and skips that part if sae-lens is not installed. The
+model and the judge also need the credentials below. Runtimes and costs are
+estimates.
 
 Three credentials, three stages:
 
@@ -22,8 +28,7 @@ Three credentials, three stages:
    https://huggingface.co/google/gemma-3-4b-it
    (click "Agree and access repository")
 2. Create a **read** token: https://huggingface.co/settings/tokens
-3. Log in locally — note this machine has the `hf` CLI (not the old
-   `huggingface-cli`):
+3. Log in locally with the `hf` CLI (it replaces `huggingface-cli`):
 
    ```bash
    hf auth login          # paste the hf_... token when prompted
@@ -49,14 +54,13 @@ if you also deploy that, additionally run
 
 ### 0.3 Local Python env (needed for stage 2 always, and for the MPS path)
 
-sae-lens 5.x needs Python `>=3.10,<4`; its pins are happiest on 3.12 (the
-server's own 3.14 venv is too new — do not reuse it). With `uv` (installed):
+Use the Python version and pins of the Modal image in `modal_run.py`, in an
+environment separate from the server's. With `uv`, from the repo root:
 
 ```bash
-cd /Users/realtobyfu/Vital
-uv venv --python 3.12 .venv-discovery
+uv venv --python 3.11 .venv-discovery
 source .venv-discovery/bin/activate
-uv pip install "sae-lens>=6.45,<7" "transformer-lens>=2,<3" torch pytest
+uv pip install "sae-lens>=6.45,<7" "transformer-lens>=3,<4" torch pytest
 # stage 3 local runs also need the server package + the judge deps:
 uv pip install -e server anthropic pydantic
 ```
@@ -64,17 +68,18 @@ uv pip install -e server anthropic pydantic
 Sanity check before spending GPU money:
 
 ```bash
-python -m pytest pipeline/discovery/tests/ -v    # 6 tests, ~15 s, no gated weights
+python -m pytest pipeline/discovery/tests/ -v    # no gated weights
 ```
 
 ## 1. Stage 1 — contrastive mining (GPU)
 
 ### Modal (recommended)
 
+From the repo root:
+
 ```bash
-cd /Users/realtobyfu/Vital
 modal run pipeline/discovery/modal_run.py --concept sycophancy
-# other concepts: crisis, delusion, model_stance   (files in prompts/)
+# other concepts: crisis, delusion, grandiosity, model_stance   (files in prompts/)
 # optional: --top 30 (default)
 ```
 
@@ -83,7 +88,7 @@ Writes `pipeline/discovery/out/<concept>.candidates.json` locally.
 Expected: first ever run downloads ~10 GB of weights into the shared
 `vitals-hf-cache` volume (~5–10 min); after that a run is ~3–6 min on an L4
 (40 prompt forward passes + full 16k SAE encode). L4 ≈ $0.80/hr on Modal, so
-**≈ $0.05–0.15 per concept**, plus a one-time download run. All four concepts:
+**≈ $0.05–0.15 per concept**, plus a one-time download run. All five concepts:
 well under $1.
 
 ### Local Apple Silicon (no Modal)
@@ -111,9 +116,16 @@ python -m pipeline.discovery.neuronpedia --concept sycophancy
 `"verdict"` to `KEEP`, `REJECT-CONFOUND`, or `REJECT-UNCLEAR` with a
 `reviewNote`. Only KEEP rows proceed.
 
+**Re-running this command discards the review.** It rebuilds the sheet with every
+row `UNREVIEWED` and an empty note. The committed sheets hold agent drafts, applied
+with `python -m pipeline.discovery.apply_verdicts`. Re-running that puts the drafts
+back over any human edit to the rows they cover.
+
 ## 3. Stage 3 — causal check (GPU + Anthropic key)
 
 ### Modal
+
+This runner has never been executed, so try one concept before relying on it.
 
 ```bash
 modal run pipeline/discovery/modal_causal.py --concept sycophancy \
@@ -150,28 +162,52 @@ cost scales with the judge model configured via `VITALS_JUDGE_MODEL`). Writes
   dose may be too small, or large enough to break the text. Before drawing
   conclusions, add a dose sweep and a random-direction control of the same size.
 
-## 4. Finishing — where artifacts land and what to do with them
+## 4. Finishing — what remains, and what each file feeds
 
 ```
 out/<concept>.candidates.json   (stage 1)  →  input to stage 2
-out/<concept>.review.json       (stage 2)  →  HAND-EDIT verdicts, input to stage 3
-out/<concept>.causal.json       (stage 3)  →  final verdicts
+out/<concept>.review.json       (stage 2)  →  human confirms verdicts, input to stage 3
+out/<concept>.causal.json       (stage 3)  →  CAUSAL / OBSERVATIONAL per feature
 ```
 
-Then hand-edit `contracts/features.json` (deliberately manual):
+`contracts/features.json` already has the real indices, and `validated: true`.
+That flag means "real latents, stages 1–2 only", not that the verdicts were
+confirmed or a causal check passed (see `contracts/README.md`). `promote.py` writes
+the file from its curated `TRACKED` list and the review sheets:
 
-1. Replace each placeholder `saeIndex` with a surviving feature's real index;
-   update `name`/`description` from the Neuronpedia explanation and your
-   review notes, and point `neuronpediaUrl` at the real index.
-2. Set `observationalOnly: true` for stage-3 `OBSERVATIONAL` features,
-   `false` for `CAUSAL` ones.
-3. Set `displayMax` from the observed activation range (Neuronpedia's
-   `maxAct` in the review sheet is a good ceiling; the gauge maxes there).
-4. Flip the top-level `"validated": false` → `true` and delete the
-   placeholder `$comment`.
-5. Regenerate or re-record the demo data (`pipeline/synthetic`) and document
-   any concept that produced no survivor on the Findings page — negative
-   results are results.
+```bash
+python -m pipeline.discovery.promote
+```
+
+What remains, in order:
+
+1. A human confirms or edits the draft verdicts and removes the `draft (agent):`
+   prefix from the notes. If the tracked set changes, edit `TRACKED` and re-run
+   `promote.py` now, before stage 3.
+2. Stage 3 runs on the KEEP rows.
+3. Update the manifest from its output: `discovery.causalChecked: true` for every
+   feature that was checked, and `observationalOnly: false` only for `CAUSAL` ones.
+   **`promote.py` hard-codes `observationalOnly: true` and `causalChecked: false`
+   for every feature, so re-running it after this step discards these edits.**
+   Change the script first if it has to run again. Update the manifest's `$comment`
+   too; it says that stage 3 has not run.
+4. Recalibrate `displayMax` from real recordings. It is now 0.5 × Neuronpedia's
+   approximate maximum activation. Cap and amplify strengths are fractions of
+   `displayMax`, so this changes their absolute values: do it before an eval run,
+   not between runs that will be compared.
+5. Copy every manifest change into `web/src/lib/features.ts`. It is a hand-kept copy,
+   and a test compares only the descriptions.
+6. Regenerate what depends on the sheets and the manifest, then replace the
+   authored replays with real recordings when they exist:
+
+   ```bash
+   python -m pipeline.discovery.summarize
+   python -m pipeline.synthetic.generate
+   python -m pipeline.synthetic.validate
+   ```
+
+7. Document any concept that produced nothing usable on the Findings page.
+   Negative results are results.
 
 ## Quick reference — the one command per credential
 

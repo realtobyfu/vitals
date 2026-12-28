@@ -11,7 +11,7 @@ score(amplified) − score(baseline) and score(baseline) − score(ablated).
 
 GPU job:
     python -m pipeline.discovery.causal_check --concept sycophancy \
-        --review out/sycophancy.review.json
+        --review pipeline/discovery/out/sycophancy.review.json
 
 Emits out/<concept>.causal.json with per-feature verdicts:
     CAUSAL           both directions shift as predicted (>= --threshold)
