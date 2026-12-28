@@ -17,7 +17,6 @@ from collections.abc import Iterator
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from .manifest import load_manifest
 from .rate_limit import TokenBucketLimiter
 from .types import Intervention, ModelBackend
 
@@ -29,13 +28,9 @@ def _sse(payload: dict) -> str:
 
 
 def _default_backend() -> ModelBackend:
-    if os.environ.get("VITALS_FAKE_MODEL") == "1":
-        from .fake_model import FakeVitalsModel
+    from .backends import load_backend
 
-        return FakeVitalsModel(load_manifest())
-    from .model import GemmaVitalsModel
-
-    return GemmaVitalsModel(load_manifest())
+    return load_backend()
 
 
 def create_app(

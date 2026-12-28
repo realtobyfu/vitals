@@ -15,7 +15,7 @@ this module can be imported without a GPU environment.
 from __future__ import annotations
 
 import threading
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -97,6 +97,7 @@ class _ForwardContext:
 
     interventions: Sequence[Intervention]
     acts: Any = None  # (b, s, k) PRE-intervention
+    calls: int = 0  # how often the hooked layer has run in this pass
 
 
 def _decoder_layers(model):
@@ -122,6 +123,9 @@ class GemmaVitalsModel:
     """ModelBackend implementation over HF transformers + SAELens."""
 
     is_synthetic = False
+    # Which call of the hooked layer to read and steer. A looped model runs some
+    # layers several times per forward pass; Gemma runs each layer once.
+    _loop_pass = 0
 
     def __init__(
         self,
@@ -131,16 +135,13 @@ class GemmaVitalsModel:
     ) -> None:
         import torch
         from sae_lens import SAE
-        from transformers import AutoModelForCausalLM, AutoTokenizer
+        from transformers import AutoTokenizer
 
         self.manifest = manifest or load_manifest()
         self.device = device
-        torch_dtype = getattr(torch, dtype)
 
         self.tokenizer = AutoTokenizer.from_pretrained(self.manifest.model)
-        self.model = AutoModelForCausalLM.from_pretrained(
-            self.manifest.model, torch_dtype=torch_dtype, device_map=device
-        )
+        self.model = self._load_language_model(getattr(torch, dtype))
         self.model.eval()
 
         sae = SAE.from_pretrained(
@@ -154,7 +155,41 @@ class GemmaVitalsModel:
         self._sae = tracked_sae(sae, self.manifest.sae_indices)
         del sae
 
-        self._attach(_decoder_layers(self.model)[self.manifest.layer])
+        self._attach(self._target_layer())
+
+    # What differs between model families; inkling.py overrides these.
+
+    def _load_language_model(self, torch_dtype: Any) -> Any:
+        from transformers import AutoModelForCausalLM
+
+        return AutoModelForCausalLM.from_pretrained(
+            self.manifest.model, torch_dtype=torch_dtype, device_map=self.device
+        )
+
+    def _target_layer(self) -> Any:
+        return _decoder_layers(self.model)[self.manifest.layer]
+
+    def _prompt_ids(self, messages: list[dict]) -> list[int]:
+        return self.tokenizer.apply_chat_template(
+            messages, add_generation_prompt=True, tokenize=True
+        )
+
+    def _eos_ids(self) -> set[int]:
+        eos_ids = {self.tokenizer.eos_token_id}
+        end_of_turn = self.tokenizer.convert_tokens_to_ids("<end_of_turn>")
+        if end_of_turn is not None and end_of_turn >= 0:
+            eos_ids.add(end_of_turn)
+        return eos_ids
+
+    def _run_model(self, input_ids: Any, past: Any) -> Any:
+        return self.model(input_ids=input_ids, past_key_values=past, use_cache=True)
+
+    def _past_of(self, out: Any) -> Any:
+        return out.past_key_values
+
+    def _reply_filter(self) -> Callable[[int], bool]:
+        """A fresh check, per reply, of whether a generated token is reply text."""
+        return lambda token_id: True
 
     def _attach(self, layer_module: Any) -> None:
         """Hook the layer whose residual stream the SAE reads."""
@@ -168,9 +203,12 @@ class GemmaVitalsModel:
     # ---------------------------------------------------------------- hook --
 
     def _hook(self, module: Any, inputs: Any, output: Any) -> Any:
-        """Capture tracked activations at layer-17 resid_post; optionally steer."""
+        """Capture tracked activations at the SAE's layer; optionally steer."""
         context = self._context
         if context is None:  # not one of our forward passes
+            return output
+        call, context.calls = context.calls, context.calls + 1
+        if call != self._loop_pass:
             return output
         hidden = output[0] if isinstance(output, tuple) else output  # (b, s, d)
         acts = self._sae.encode(hidden)  # (b, s, k) PRE-intervention
@@ -213,11 +251,7 @@ class GemmaVitalsModel:
         with self._forward_lock, torch.no_grad():
             context = self._context = _ForwardContext(interventions)
             try:
-                out = self.model(
-                    input_ids=input_ids,
-                    past_key_values=past_key_values,
-                    use_cache=True,
-                )
+                out = self._run_model(input_ids, past_key_values)
             finally:
                 self._context = None
         return out, context.acts
@@ -252,9 +286,7 @@ class GemmaVitalsModel:
         if interventions:
             log_interventions(interventions, self.manifest.layer)
 
-        prompt_ids: list[int] = self.tokenizer.apply_chat_template(
-            messages, add_generation_prompt=True, tokenize=True
-        )
+        prompt_ids = self._prompt_ids(messages)
         input_ids = torch.tensor([prompt_ids], device=self.device)
 
         # Prompt forward: capture prompt vitals, no steering on the prompt.
@@ -272,31 +304,33 @@ class GemmaVitalsModel:
             probs = torch.softmax(logits / temperature, dim=-1)
             return int(torch.multinomial(probs, num_samples=1).item())
 
-        eos_ids = {self.tokenizer.eos_token_id}
-        end_of_turn = self.tokenizer.convert_tokens_to_ids("<end_of_turn>")
-        if end_of_turn is not None and end_of_turn >= 0:
-            eos_ids.add(end_of_turn)
+        eos_ids = self._eos_ids()
 
         def _stream() -> Iterator[GenToken]:
-            past = out.past_key_values
+            past = self._past_of(out)
+            is_reply_text = self._reply_filter()
             next_id = _sample(out.logits[0, -1])
             generated: list[int] = []
             prev_text = ""
-            for index in range(max_tokens):
+            for _ in range(max_tokens):
                 if next_id in eos_ids:
                     break
-                generated.append(next_id)
+                token_id = next_id
                 # Steering applies at every generated token position.
                 step, captured = self._forward_capture(
                     torch.tensor([[next_id]], device=self.device),
                     past_key_values=past,
                     interventions=interventions,
                 )
-                past = step.past_key_values
+                past = self._past_of(step)
+                next_id = _sample(step.logits[0, -1])
+                if not is_reply_text(token_id):
+                    continue
+                generated.append(token_id)
                 acts_row = captured[0, -1]  # PRE-intervention
                 cur_text = self.tokenizer.decode(generated, skip_special_tokens=False)
                 piece, prev_text = cur_text[len(prev_text):], cur_text
-                yield GenToken(index=index, t=piece, acts=self._sparse_acts(acts_row))
-                next_id = _sample(step.logits[0, -1])
+                yield GenToken(index=len(generated) - 1, t=piece,
+                               acts=self._sparse_acts(acts_row))
 
         return GenerationStream(prompt_tokens=prompt_tokens, tokens=_stream())

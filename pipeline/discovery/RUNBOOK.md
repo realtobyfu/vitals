@@ -4,6 +4,8 @@
 > and its Modal runner (`modal_causal.py`) has never been executed. The verdicts
 > are drafts by an AI agent that no human has confirmed.
 
+This file covers Gemma 3 4B. For Inkling 2 Mini, see [INKLING.md](INKLING.md).
+
 The commands below run from the repo root. The version pins are the ones in
 `modal_run.py`. `pytest pipeline/discovery/tests/` smoke-tests the stage-1 path on
 a small ungated model, and skips that part if sae-lens is not installed. The

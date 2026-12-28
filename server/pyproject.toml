@@ -18,6 +18,12 @@ gpu = [
     "transformers>=4.50,<5",
     "sae-lens>=6.45,<7",
 ]
+# Inkling 2 Mini needs transformers 5, so it cannot share an environment with `gpu`.
+inkling = [
+    "torch>=2.11,<3",
+    "transformers==5.27.1",
+    "sae-lens==6.57.1",
+]
 deploy = [
     "modal>=0.73,<2",
 ]

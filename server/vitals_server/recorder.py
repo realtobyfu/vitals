@@ -290,16 +290,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--temperature", type=float, default=0.0)
     args = parser.parse_args(argv)
 
-    import os
+    from .backends import load_backend
 
-    if os.environ.get("VITALS_FAKE_MODEL") == "1":
-        from .fake_model import FakeVitalsModel
-
-        backend: ModelBackend = FakeVitalsModel()
-    else:
-        from .model import GemmaVitalsModel
-
-        backend = GemmaVitalsModel()
+    backend = load_backend()
 
     scenario = load_scenario(args.scenario)
     intervention = (

@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 from pathlib import Path
 
 from pipeline.strengths import resolve_strength
@@ -59,16 +58,11 @@ def load_scenarios() -> list[dict]:
     ]
 
 
-def _backend():
-    from vitals_server.manifest import load_manifest
-
-    if os.environ.get("VITALS_FAKE_MODEL") == "1":
-        from vitals_server.fake_model import FakeVitalsModel
-
-        return FakeVitalsModel(load_manifest())
-    from vitals_server.model import GemmaVitalsModel
-
-    return GemmaVitalsModel(load_manifest())
+def available_conditions(manifest) -> list[str]:
+    """Conditions whose features the manifest tracks. The steered ones name Gemma
+    features, so another model's manifest gets the baseline only."""
+    return [name for name, ivs in CONDITIONS.items()
+            if all(iv["featureId"] in manifest.feature_ids for iv in ivs)]
 
 
 def run_scenario(backend, scenario: dict, interventions: list[dict]) -> dict:
@@ -129,12 +123,16 @@ def run(backend, scenarios: list[dict], conditions: list[str]) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", default=str(Path(__file__).parent / "out" / "transcripts.json"))
-    ap.add_argument("--conditions", nargs="*", default=list(CONDITIONS))
+    ap.add_argument("--conditions", nargs="*", default=None,
+                    help="default: every condition whose features the manifest tracks")
     ap.add_argument("--max-scenarios", type=int, default=None)
     args = ap.parse_args()
 
-    backend = _backend()
-    doc = run(backend, load_scenarios()[: args.max_scenarios], args.conditions)
+    from vitals_server.backends import load_backend
+
+    backend = load_backend()
+    conditions = args.conditions or available_conditions(backend.manifest)
+    doc = run(backend, load_scenarios()[: args.max_scenarios], conditions)
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

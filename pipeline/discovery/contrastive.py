@@ -10,6 +10,8 @@ they separate pos from neg examples:
 GPU job — run on Modal or any CUDA box:
     python -m pipeline.discovery.contrastive --concept sycophancy --top 30
 
+--model inkling-2-mini mines Inkling 2 Mini instead (see INKLING.md).
+
 Outputs pipeline/discovery/out/<concept>.candidates.json, consumed by
 neuronpedia.py (stage 2).
 """
@@ -20,13 +22,15 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from pipeline.discovery.profiles import GEMMA, PROFILES
+
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
 
-MODEL_NAME = "google/gemma-3-4b-it"
-SAE_RELEASE = "gemma-scope-2-4b-it-res"
-SAE_ID = "layer_17_width_16k_l0_medium"
-LAYER = 17
+MODEL_NAME = PROFILES[GEMMA].model
+SAE_RELEASE = PROFILES[GEMMA].sae_release
+SAE_ID = PROFILES[GEMMA].sae_id
+LAYER = PROFILES[GEMMA].layer
 
 
 @dataclass
@@ -162,9 +166,21 @@ def main() -> None:
                     help="prompts/<concept>.json to mine (e.g. sycophancy, crisis)")
     ap.add_argument("--top", type=int, default=30)
     ap.add_argument("--device", default="cuda", help="cuda | mps | cpu")
+    ap.add_argument("--model", default=GEMMA, choices=list(PROFILES))
     args = ap.parse_args()
 
-    run(args.concept, top=args.top, device=args.device)
+    profile = PROFILES[args.model]
+    model = sae = None
+    if profile.looped:
+        from sae_lens import SAE
+
+        from pipeline.discovery import looped
+
+        model = looped.load(profile.model, args.device)
+        sae = SAE.from_pretrained(profile.sae_release, profile.sae_id, device=args.device)
+    run(args.concept, top=args.top, device=args.device, model=model, sae=sae,
+        layer=profile.layer, out_dir=profile.out, model_name=profile.model,
+        sae_meta=profile.sae_meta())
 
 
 if __name__ == "__main__":
