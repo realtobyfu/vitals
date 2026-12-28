@@ -98,6 +98,9 @@ class GenerationStream:
 @runtime_checkable
 class ModelBackend(Protocol):
     manifest: Manifest
+    # True when outputs are not from the real model. Recordings and eval runs
+    # copy it into their files, so every backend must state it.
+    is_synthetic: bool
 
     def encode_text(self, text: str) -> list[PromptToken]:
         """Per-token tracked-feature activations over a plain text string."""

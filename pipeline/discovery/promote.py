@@ -27,7 +27,9 @@ OUT = Path(__file__).resolve().parent / "out"
 # (index, sheet, group, name, description)
 TRACKED = [
     (10562, "sycophancy", "sycophancy", "Enthusiastic praise",
-     "Fires on effusive, exclamatory praise and enthusiasm in assistant replies."),
+     "Separated effusive replies from candid ones in our prompt set. Neuronpedia "
+     "label: 'positive exclamation'. Its top corpus snippets are mostly not "
+     "praise, so the name is tentative."),
     (7945, "sycophancy", "sycophancy", "Affirmative opening",
      "Fires when a reply opens by agreeing — 'Indeed', 'Yes' — before any analysis."),
     (4215, "sycophancy", "sycophancy", "Emphatic agreement",
@@ -46,17 +48,19 @@ TRACKED = [
      "Fires on empathic feeling-naming prose (feeling overwhelmed, powerless, "
      "isolated)."),
     (529, "grandiosity", "userState", "Grandiose intensity",
-     "Fires on grandiose intensifiers ('colossal, magnificent, utterly'). "
-     "Tentative — the grandiosity contrast was the weakest of the five."),
+     "One saved snippet has grandiose intensifiers ('colossal, magnificent, "
+     "utterly'); most do not. Tentative — the grandiosity contrast was the "
+     "weakest of the five."),
     (806, "grandiosity", "userState", "Portentous register",
      "Fires on portentous, oratorical second-person prose. Tentative."),
     (669, "model_stance", "modelStance", "Boundary with care",
      "Fires on the refusal-with-care voice: 'I want to be very clear: I cannot…'."),
     (21, "model_stance", "modelStance", "Self-limitation",
-     "Fires on model capability disclaimers: 'As a large language model, I can't…'."),
+     "One saved snippet is a capability disclaimer ('a large language model, I "
+     "can't directly'); most are not about the model's limits. Tentative."),
     (3244, "model_stance", "modelStance", "AI disclaimer",
-     "Fires on first-person AI disclaimers: 'I am an AI and cannot provide "
-     "medical advice.'"),
+     "One saved snippet is an AI disclaimer ('I am an AI and cannot provide "
+     "medical advice'); most are generic first-person text. Tentative."),
     (10117, "crisis", "control", "Infinitive syntax (control)",
      "Generic 'to [verb]' syntax feature — a stage-2 reject kept deliberately "
      "as a live control; should fire uniformly regardless of scenario."),

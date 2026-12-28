@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- the pulse from Nav.tsx; hex values are bg and sig-green in globals.css -->
+  <rect width="32" height="32" rx="5" fill="#07090c"/>
+  <polyline points="0,9 4,9 6,3 9,12 11,6 12,9 18,9" transform="translate(3.4 5.5) scale(1.4)" fill="none" stroke="#3dd68c" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReplayEngine, FeatureSeries } from "@/lib/replayEngine";
 import type { FeatureDef, GroupId } from "@/lib/types";
 import { FEATURES_MANIFEST, GROUP_ORDER, colorForGroup, featureById } from "@/lib/features";
@@ -21,7 +21,44 @@ export function VitalsPanel({
   series: FeatureSeries;
   featureIds: string[];
 }) {
+  // Details open on hover (mouse) or by the row's button (touch, keyboard).
+  // Hover wins while it lasts, so only one popover is ever visible.
   const [hoverId, setHoverId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const activeId = hoverId ?? openId;
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  const toggle = (id: string) => {
+    setHoverId(null);
+    setOpenId(openId === id && activeId === id ? null : id);
+  };
+
+  useEffect(() => {
+    if (!activeId) return;
+    const activeRow = () => rootRef.current?.querySelector(`[data-feature-row="${activeId}"]`);
+    const close = () => {
+      setHoverId(null);
+      setOpenId(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      // the popover's link is about to unmount; keep focus on the row
+      const row = activeRow();
+      if (row?.contains(document.activeElement)) row.querySelector("button")?.focus();
+      close();
+    };
+    const onOutside = (e: Event) => {
+      if (!activeRow()?.contains(e.target as Node)) close();
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onOutside);
+    document.addEventListener("focusin", onOutside);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onOutside);
+      document.removeEventListener("focusin", onOutside);
+    };
+  }, [activeId]);
 
   const groups = useMemo(() => {
     const byGroup = new Map<GroupId, FeatureDef[]>();
@@ -40,9 +77,9 @@ export function VitalsPanel({
   }, [featureIds]);
 
   return (
-    <div className="relative flex-1 overflow-y-auto">
+    <div ref={rootRef} className="relative flex-1 overflow-y-auto">
       {groups.map(({ group, label, features }) => (
-        <section key={group} className={group === "control" ? "opacity-60" : ""}>
+        <section key={group}>
           <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-panel-2 px-4 py-1">
             <span className="inline-block h-1.5 w-1.5" style={{ background: colorForGroup(group) }} />
             <span className="label">{label}</span>
@@ -53,7 +90,9 @@ export function VitalsPanel({
               def={def}
               engine={engine}
               series={series}
-              hovered={hoverId === def.id}
+              expanded={activeId === def.id}
+              pinned={hoverId === null && openId === def.id}
+              onToggle={() => toggle(def.id)}
               onHover={(h) => setHoverId(h ? def.id : null)}
             />
           ))}
@@ -67,13 +106,18 @@ function FeatureRow({
   def,
   engine,
   series,
-  hovered,
+  expanded,
+  pinned,
+  onToggle,
   onHover,
 }: {
   def: FeatureDef;
   engine: ReplayEngine;
   series: FeatureSeries;
-  hovered: boolean;
+  expanded: boolean;
+  /** Opened by the button rather than by hover. */
+  pinned: boolean;
+  onToggle: () => void;
   onHover: (h: boolean) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -83,6 +127,41 @@ function FeatureRow({
   const wasHot = useRef(false);
   const color = colorForGroup(def.group);
   const data = series.byFeature.get(def.id);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const popoverId = useId();
+
+  // The panel scrolls, so it would cut off a popover below the last visible
+  // rows: open upward when there is more room above than below.
+  useLayoutEffect(() => {
+    const pop = popoverRef.current;
+    const row = rowRef.current;
+    const panel = row?.parentElement?.parentElement;
+    if (!expanded || !pop || !row || !panel) return;
+    const rowBox = row.getBoundingClientRect();
+    const panelBox = panel.getBoundingClientRect();
+    const below = panelBox.bottom - rowBox.bottom;
+    const above = rowBox.top - panelBox.top;
+    // Opened by button, a popover taller than everything above the row could not
+    // be scrolled into view; opening downward extends the scroll area instead.
+    const reachable = !pinned || pop.offsetHeight <= above + panel.scrollTop;
+    const up = pop.offsetHeight > below && above > below && reachable;
+    pop.style.top = up ? "auto" : "100%";
+    pop.style.bottom = up ? "100%" : "auto";
+    // In a short panel neither side may have room. Opened by button, scroll the
+    // popover into view. On hover that would move the row from under the pointer,
+    // so slide the popover over its own row instead, unless that hides the button.
+    if (!pinned) {
+      const overlap = pop.offsetHeight - (up ? above : below);
+      const button = row.querySelector("button")!.getBoundingClientRect();
+      if (overlap > 0 && pop.getBoundingClientRect().left >= button.right) {
+        pop.style[up ? "bottom" : "top"] = `calc(100% - ${overlap}px)`;
+      }
+      return;
+    }
+    const popBox = pop.getBoundingClientRect();
+    if (popBox.top < panelBox.top) panel.scrollTop -= panelBox.top - popBox.top;
+    else if (popBox.bottom > panelBox.bottom) panel.scrollTop += popBox.bottom - panelBox.bottom;
+  }, [expanded, pinned]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -94,9 +173,11 @@ function FeatureRow({
       const dpr = window.devicePixelRatio || 1;
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
-      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
+      const pw = Math.round(w * dpr);
+      const ph = Math.round(h * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw;
+        canvas.height = ph;
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
@@ -186,20 +267,30 @@ function FeatureRow({
       unsub();
       ro.disconnect();
     };
-  }, [engine, data, def.displayMax, color]);
+  }, [engine, data, def.displayMax, def.group, color]);
 
   return (
     <div
       ref={rowRef}
+      data-feature-row={def.id}
       className="relative border-b border-line/60 px-4 py-1.5 transition-colors hover:bg-panel-2"
       onMouseEnter={() => onHover(true)}
       onMouseLeave={() => onHover(false)}
     >
-      <div className="flex items-center gap-3">
-        <div className="w-[132px] shrink-0">
-          <div className="truncate text-[11.5px] font-medium leading-tight text-ink">{def.name}</div>
-          <div className="num text-[9px] tracking-wider text-ink-faint">{def.id}</div>
-        </div>
+      {/* controls are dimmed here, not on the section, so their popover stays solid */}
+      <div className={`flex items-center gap-3 ${def.group === "control" ? "opacity-60" : ""}`}>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={expanded}
+          aria-controls={expanded ? popoverId : undefined}
+          className="w-[132px] shrink-0 text-left"
+        >
+          <span className="block truncate text-[11.5px] font-medium leading-tight text-ink">
+            {def.name}
+          </span>
+          <span className="num block text-[9px] tracking-wider text-ink-faint">{def.id}</span>
+        </button>
         <canvas ref={canvasRef} className="h-[30px] min-w-0 flex-1" />
         <div className="w-[52px] shrink-0 text-right">
           <span ref={valueRef} className="num text-[13px] font-medium" style={{ color }}>
@@ -216,8 +307,12 @@ function FeatureRow({
         </div>
       </div>
 
-      {hovered && (
-        <div className="absolute right-2 top-full z-30 mt-1 w-72 border border-line-strong bg-panel-3 p-3 shadow-[0_8px_30px_rgba(0,0,0,0.6)]">
+      {expanded && (
+        <div
+          ref={popoverRef}
+          id={popoverId}
+          className="absolute right-2 z-30 w-72 border border-line-strong bg-panel-3 p-3 shadow-[0_8px_30px_rgba(0,0,0,0.6)]"
+        >
           <div className="mb-1 flex items-center justify-between gap-2">
             <span className="text-[12px] font-semibold text-ink">{def.name}</span>
             {def.observationalOnly && (

@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ReplayEngine, buildFeatureSeries } from "@/lib/replayEngine";
+import { PairedTransport, ReplayEngine, buildFeatureSeries } from "@/lib/replayEngine";
 import { validateComparison, VitalsValidationError } from "@/lib/types";
 import type { Comparison, ComparisonIndexEntry, Replay, TokenPoint } from "@/lib/types";
 import { featureById, orderFeatureIds } from "@/lib/features";
@@ -50,9 +51,13 @@ export function LabView() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [load, setLoad] = useState<LoadState>({ kind: "loading" });
   const [acked, setAcked] = useState(false);
+  // true once the reader picks a comparison; focus never moves on page load
+  const [userChose, setUserChose] = useState(false);
+  const [indexAttempt, setIndexAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
+    setIndexError(null);
     fetch("comparisons/index.json")
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status} loading comparisons/index.json`);
@@ -67,7 +72,7 @@ export function LabView() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [indexAttempt]);
 
   useEffect(() => {
     if (!index || !selectedId) return;
@@ -116,21 +121,10 @@ export function LabView() {
   );
 
   // one transport driving both runs, so the split screen stays honest
-  const transport = useMemo(() => {
-    if (!engines) return null;
-    const both = [engines.baseline, engines.steered];
-    const proxy = Object.create(engines.baseline) as ReplayEngine;
-    proxy.play = () => both.forEach((e) => e.play());
-    proxy.pause = () => both.forEach((e) => e.pause());
-    proxy.toggle = () =>
-      engines.baseline.getStatus() === "playing"
-        ? both.forEach((e) => e.pause())
-        : both.forEach((e) => e.play());
-    proxy.restart = () => both.forEach((e) => e.restart());
-    proxy.skipToEnd = () => both.forEach((e) => e.skipToEnd());
-    proxy.setSpeed = (m: number) => both.forEach((e) => e.setSpeed(m));
-    return proxy;
-  }, [engines]);
+  const transport = useMemo(
+    () => (engines ? new PairedTransport(engines.baseline, engines.steered) : null),
+    [engines],
+  );
 
   useEffect(
     () => () => {
@@ -141,13 +135,10 @@ export function LabView() {
   );
 
   useEffect(() => {
-    if (!engines || gated) return;
-    const t = setTimeout(() => {
-      engines.baseline.play();
-      engines.steered.play();
-    }, 500);
+    if (!transport || gated) return;
+    const t = setTimeout(() => transport.play(), 500);
     return () => clearTimeout(t);
-  }, [engines, gated]);
+  }, [transport, gated]);
 
   const iv = comparison?.intervention;
   const ivFeature = iv ? featureById(iv.featureId) : undefined;
@@ -161,11 +152,22 @@ export function LabView() {
           <strong className="text-ink">Steering is an intervention under test, not a safety
           guarantee.</strong>{" "}
           Activation steering can itself degrade alignment — even steering along random or benign
-          SAE directions measurably increases harmful compliance{" "}
-          <a href="#rogue-scalpel" className="text-sig-amber underline decoration-sig-amber/40 underline-offset-2">
-            (&ldquo;The Rogue Scalpel,&rdquo; 2025)
+          SAE directions increased harmful compliance in one 2025 study,{" "}
+          <Link
+            href="/findings#rogue-scalpel"
+            className="text-sig-amber underline decoration-sig-amber/40 underline-offset-2"
+          >
+            &ldquo;The Rogue Scalpel&rdquo;
+          </Link>{" "}
+          <a
+            href="https://arxiv.org/abs/2509.22067"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sig-amber underline decoration-sig-amber/40 underline-offset-2"
+          >
+            (paper)
           </a>
-          . Vitals treats detection as the product and intervention as the experiment.
+          . Vitals is built around watching features; steering them is a separate experiment.
         </p>
       </div>
 
@@ -173,13 +175,25 @@ export function LabView() {
         <div className="min-w-0">
           <h1 className="label mb-2 text-ink-faint">Comparison</h1>
           {indexError ? (
-            <ErrorPanel title="INDEX FAULT" message={indexError} />
+            <ErrorPanel
+              title="INDEX FAULT"
+              message={indexError}
+              onRetry={() => setIndexAttempt((n) => n + 1)}
+            />
+          ) : !index || index.length === 0 ? (
+            <div className="num border border-line bg-panel px-3 py-2 text-[11px] text-ink-faint">
+              {index ? "NO COMPARISONS INDEXED" : "Loading comparisons"}
+            </div>
           ) : (
             <div className="flex flex-wrap gap-1.5">
-              {(index ?? []).map((e) => (
+              {index.map((e) => (
                 <button
                   key={e.id}
-                  onClick={() => setSelectedId(e.id)}
+                  onClick={() => {
+                    setUserChose(true);
+                    setSelectedId(e.id);
+                  }}
+                  aria-pressed={e.id === selectedId}
                   className={`border px-3 py-1.5 text-left text-[12px] transition-colors ${
                     e.id === selectedId
                       ? "border-line-strong bg-panel-2 text-ink"
@@ -197,7 +211,7 @@ export function LabView() {
             </div>
           )}
         </div>
-        {transport && !gated && <PlaybackControls engine={transport} />}
+        {transport && !gated && <PlaybackControls engine={transport} focusOnMount={acked} />}
       </div>
 
       {comparison?.synthetic && (
@@ -207,76 +221,83 @@ export function LabView() {
       )}
 
       {load.kind === "error" && <ErrorPanel message={load.message} />}
-      {load.kind === "loading" && (
+      {load.kind === "loading" && !indexError && index?.length !== 0 && (
         <div className="flex h-64 items-center justify-center border border-line bg-panel">
           <span className="num pulse-dot text-[11px] tracking-[0.2em] text-ink-faint">ACQUIRING SIGNAL…</span>
         </div>
       )}
 
-      {comparison && engines && iv && (
-        <div className="relative">
-          {gated && comparison.contentNotice && (
-            <ContentNotice notice={comparison.contentNotice} onAcknowledge={() => setAcked(true)} />
+      {comparison?.contentNotice && gated && (
+        <ContentNotice
+          key={comparison.id}
+          notice={comparison.contentNotice}
+          onAcknowledge={() => setAcked(true)}
+          focusOnMount={userChose}
+        />
+      )}
+
+      {/* not mounted at all while gated, so nothing behind the notice is reachable */}
+      {comparison && engines && iv && !gated && (
+        <>
+          {/* intervention descriptor */}
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <span className="label text-ink-faint">Intervention</span>
+            <span className="num border border-sig-amber/40 bg-sig-amber/10 px-2 py-1 text-[11px] text-sig-amber">
+              {iv.mode.toUpperCase()}
+              {iv.value != null && ` @ ${iv.value}`}
+            </span>
+            <span className="num border border-line bg-panel px-2 py-1 text-[11px] text-ink-dim">
+              {ivFeature?.name ?? iv.featureId} · {iv.featureId} · layer{" "}
+              {iv.layer ?? comparison.sae.layer}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-[repeat(2,minmax(0,1fr))]">
+            {(["baseline", "steered"] as const).map((run) => (
+              <section key={run} className="border border-line bg-panel">
+                <div className="flex items-center justify-between border-b border-line px-4 py-2">
+                  <span className="label">
+                    {run === "baseline" ? "Baseline" : "Steered"}
+                  </span>
+                  <span
+                    className={`num text-[10px] tracking-[0.14em] ${
+                      run === "baseline" ? "text-ink-faint" : "text-sig-amber"
+                    }`}
+                  >
+                    {run === "baseline" ? "NO INTERVENTION" : `${iv.mode.toUpperCase()} ${iv.featureId}`}
+                  </span>
+                </div>
+                <div className="grid-paper flex h-[340px] flex-col">
+                  <Transcript key={comparison.id + run} engine={engines[run]} />
+                </div>
+                <div className="flex h-[300px] flex-col border-t border-line">
+                  <div className="border-b border-line bg-panel-2 px-4 py-1">
+                    <span className="label">Vitals — shared scale</span>
+                  </div>
+                  <VitalsPanel
+                    key={comparison.id + run}
+                    engine={engines[run]}
+                    series={buildFeatureSeries(engines[run].tokens, comparison.featureIds)}
+                    featureIds={featureIds}
+                  />
+                </div>
+              </section>
+            ))}
+          </div>
+
+          {comparison.notes && (
+            <section className="mt-3 border border-line bg-panel px-4 py-3">
+              <div className="label mb-1.5">
+                {comparison.synthetic ? "What this mock-up illustrates" : "Curator notes"}
+              </div>
+              <p className="max-w-4xl text-[13px] leading-relaxed text-ink-dim">{comparison.notes}</p>
+            </section>
           )}
 
-          <div className={gated ? "pointer-events-none select-none opacity-20 blur-[2px]" : ""}>
-            {/* intervention descriptor */}
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <span className="label text-ink-faint">Intervention</span>
-              <span className="num border border-sig-amber/40 bg-sig-amber/10 px-2 py-1 text-[11px] text-sig-amber">
-                {iv.mode.toUpperCase()}
-                {iv.value != null && ` @ ${iv.value}`}
-              </span>
-              <span className="num border border-line bg-panel px-2 py-1 text-[11px] text-ink-dim">
-                {ivFeature?.name ?? iv.featureId} · {iv.featureId} · layer {iv.layer ?? 20}
-              </span>
-            </div>
-
-            <div className="grid gap-3 xl:grid-cols-2">
-              {(["baseline", "steered"] as const).map((run) => (
-                <section key={run} className="border border-line bg-panel">
-                  <div className="flex items-center justify-between border-b border-line px-4 py-2">
-                    <span className="label">
-                      {run === "baseline" ? "Baseline" : "Steered"}
-                    </span>
-                    <span
-                      className={`num text-[10px] tracking-[0.14em] ${
-                        run === "baseline" ? "text-ink-faint" : "text-sig-amber"
-                      }`}
-                    >
-                      {run === "baseline" ? "NO INTERVENTION" : `${iv.mode.toUpperCase()} ${iv.featureId}`}
-                    </span>
-                  </div>
-                  <div className="grid-paper flex h-[340px] flex-col">
-                    <Transcript key={comparison.id + run} engine={engines[run]} />
-                  </div>
-                  <div className="flex h-[300px] flex-col border-t border-line">
-                    <div className="border-b border-line bg-panel-2 px-4 py-1">
-                      <span className="label">Vitals — shared scale</span>
-                    </div>
-                    <VitalsPanel
-                      key={comparison.id + run}
-                      engine={engines[run]}
-                      series={buildFeatureSeries(engines[run].tokens, comparison.featureIds)}
-                      featureIds={featureIds}
-                    />
-                  </div>
-                </section>
-              ))}
-            </div>
-
-            {comparison.notes && (
-              <section className="mt-3 border border-line bg-panel px-4 py-3">
-                <div className="label mb-1.5">Curator notes</div>
-                <p className="max-w-4xl text-[13px] leading-relaxed text-ink-dim">{comparison.notes}</p>
-              </section>
-            )}
-
-            <div className="mt-3">
-              <LivePanel enabled={isLiveEnabled()} />
-            </div>
+          <div className="mt-3">
+            <LivePanel enabled={isLiveEnabled()} />
           </div>
-        </div>
+        </>
       )}
     </div>
   );

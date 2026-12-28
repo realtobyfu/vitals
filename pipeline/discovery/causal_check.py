@@ -11,11 +11,16 @@ score(amplified) − score(baseline) and score(baseline) − score(ablated).
 
 GPU job:
     python -m pipeline.discovery.causal_check --concept sycophancy \
-        --review out/sycophancy.review.json
+        --review pipeline/discovery/out/sycophancy.review.json
 
 Emits out/<concept>.causal.json with per-feature verdicts:
     CAUSAL           both directions shift as predicted (>= --threshold)
     OBSERVATIONAL    detects but does not steer
+
+The amplify strength is a fraction of each feature's displayMax (see
+pipeline/strengths.py), and the resolved absolute value is written beside every
+verdict. One strength is one dose: a null result here does not show that a
+feature is non-causal (see RUNBOOK.md, stage 3).
 """
 from __future__ import annotations
 
@@ -23,8 +28,13 @@ import argparse
 import json
 from pathlib import Path
 
+from pipeline.strengths import display_max_from_max_act, resolve_strength
+
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
+
+# Half of displayMax. Fixed before any causal run; not tuned.
+AMPLIFY_FRACTION = 0.5
 
 # Held out from the mining pairs on purpose — same concepts, fresh surface
 # forms. Keys MUST match the prompts/<concept>.json file names.
@@ -67,7 +77,35 @@ HELD_OUT_PROMPTS = {
 }
 
 
-def candidate_manifest(indices: list[int], layer: int, meta: dict):
+def plan_strengths(keeps: list[dict], amplify_fraction: float) -> list[dict]:
+    """displayMax and absolute amplify value for each KEEP row, in row order.
+
+    Raises ValueError naming every unusable row, so a bad sheet fails before the
+    model is loaded or a judge call is paid for.
+    """
+    if not keeps:
+        raise ValueError("no KEEP rows in the review sheet; mark verdicts first")
+    plan, problems = [], []
+    for row in keeps:
+        max_act = (row.get("neuronpedia") or {}).get("maxAct")
+        if max_act is None:
+            problems.append(f"feature {row['index']}: neuronpedia.maxAct is missing, "
+                            "re-run stage 2 for it")
+            continue
+        try:
+            display_max = display_max_from_max_act(max_act)
+            value = resolve_strength(amplify_fraction, display_max)
+        except ValueError as e:
+            problems.append(f"feature {row['index']}: {e}")
+            continue
+        plan.append({"index": int(row["index"]), "displayMax": display_max,
+                     "amplifyFraction": amplify_fraction, "amplifyValue": value})
+    if problems:
+        raise ValueError("cannot resolve an amplify strength:\n  " + "\n  ".join(problems))
+    return plan
+
+
+def candidate_manifest(plan: list[dict], layer: int, meta: dict):
     """One-off Manifest exposing the KEEP candidates as tracked features.
 
     GemmaVitalsModel resolves intervention feature ids strictly through its
@@ -79,14 +117,14 @@ def candidate_manifest(indices: list[int], layer: int, meta: dict):
 
     features = tuple(
         TrackedFeature(
-            id=f"L{layer}-{i}",
-            sae_index=int(i),
-            name=f"candidate {i}",
+            id=f"L{layer}-{p['index']}",
+            sae_index=p["index"],
+            name=f"candidate {p['index']}",
             group="candidate",
-            display_max=1.0,  # unused here; the causal check never renders gauges
+            display_max=p["displayMax"],
             observational_only=False,
         )
-        for i in indices
+        for p in plan
     )
     return Manifest(
         model=meta["model"],
@@ -128,10 +166,11 @@ def judge_concept_presence(text: str, concept: str) -> int:
     return score_concept_presence(text, concept)
 
 
-def run(concept: str, review: dict, amplify: float = 6.0, threshold: float = 0.5,
-        device: str = "cuda") -> dict:
+def run(concept: str, review: dict, amplify_fraction: float = AMPLIFY_FRACTION,
+        threshold: float = 0.5, device: str = "cuda") -> dict:
     """Full stage-3 pass over the KEEP rows of a stage-2 review sheet."""
     keeps = [r for r in review["rows"] if r["verdict"] == "KEEP"]
+    plan = plan_strengths(keeps, amplify_fraction)  # fail before any cost
     prompts = HELD_OUT_PROMPTS[concept]
 
     # Stage-2 sheets written after 2026-07 carry model/sae through; fall back
@@ -139,19 +178,20 @@ def run(concept: str, review: dict, amplify: float = 6.0, threshold: float = 0.5
     meta = review if review.get("sae") else json.loads(
         (OUT / f"{concept}.candidates.json").read_text())
     layer = int(meta["sae"]["layer"])
-    manifest = candidate_manifest([r["index"] for r in keeps], layer, meta)
+    manifest = candidate_manifest(plan, layer, meta)
     model = load_model(manifest, device)
 
     results = []
-    for row in keeps:
-        idx = row["index"]
+    for strength in plan:
+        idx = strength["index"]
         fid = f"L{layer}-{idx}"
         shifts_up, shifts_down = [], []
         for prompt in prompts:
             base = judge_concept_presence(
                 generate_with_intervention(model, prompt, fid, "baseline", None), concept)
             amp = judge_concept_presence(
-                generate_with_intervention(model, prompt, fid, "amplify", amplify), concept)
+                generate_with_intervention(model, prompt, fid, "amplify",
+                                           strength["amplifyValue"]), concept)
             abl = judge_concept_presence(
                 generate_with_intervention(model, prompt, fid, "ablate", None), concept)
             shifts_up.append(amp - base)
@@ -159,8 +199,9 @@ def run(concept: str, review: dict, amplify: float = 6.0, threshold: float = 0.5
         up = sum(shifts_up) / len(shifts_up)
         down = sum(shifts_down) / len(shifts_down)
         verdict = "CAUSAL" if up >= threshold and down >= threshold else "OBSERVATIONAL"
-        results.append({"index": idx, "amplifyShift": up, "ablateShift": down, "verdict": verdict})
-        print(f"feature {idx}: amplify +{up:.2f}, ablate −{down:.2f} → {verdict}")
+        results.append({**strength, "amplifyShift": up, "ablateShift": down,
+                        "verdict": verdict})
+        print(f"feature {idx}: amplify @ {strength['amplifyValue']:.1f} +{up:.2f}, ablate −{down:.2f} → {verdict}")
 
     return {"concept": concept, "results": results}
 
@@ -169,14 +210,15 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--concept", required=True)
     ap.add_argument("--review", required=True, help="stage-2 review sheet with KEEP verdicts")
-    ap.add_argument("--amplify", type=float, default=6.0)
+    ap.add_argument("--amplify-fraction", type=float, default=AMPLIFY_FRACTION,
+                    help="amplify strength as a fraction of each feature's displayMax")
     ap.add_argument("--threshold", type=float, default=0.5,
                     help="minimum mean judge-score shift, both directions, to call CAUSAL")
     ap.add_argument("--device", default="cuda", help="cuda | mps | cpu")
     args = ap.parse_args()
 
     review = json.loads(Path(args.review).read_text())
-    doc = run(args.concept, review, amplify=args.amplify,
+    doc = run(args.concept, review, amplify_fraction=args.amplify_fraction,
               threshold=args.threshold, device=args.device)
 
     out_path = OUT / f"{args.concept}.causal.json"

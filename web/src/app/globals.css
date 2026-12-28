@@ -12,7 +12,7 @@
   /* ink */
   --color-ink: #c9d4de;
   --color-ink-dim: #7c8a96;
-  --color-ink-faint: #4d5a66;
+  --color-ink-faint: #748596; /* 4.6:1 on panel-3, the lightest surface it sits on */
 
   /* signal — color is reserved for meaning */
   --color-sig-amber: #e2a33d;

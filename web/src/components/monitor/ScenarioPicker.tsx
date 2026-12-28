@@ -8,19 +8,20 @@ export function ScenarioPicker({
   selectedId,
   onSelect,
 }: {
-  entries: ReplayIndexEntry[];
+  /** null while the index is loading. */
+  entries: ReplayIndexEntry[] | null;
   selectedId: string | null;
   onSelect: (id: string) => void;
 }) {
-  if (entries.length === 0) {
+  if (entries === null || entries.length === 0) {
     return (
       <div className="num border border-line bg-panel px-3 py-2 text-[11px] text-ink-faint">
-        NO SCENARIOS INDEXED
+        {entries === null ? "Loading scenarios" : "NO SCENARIOS INDEXED"}
       </div>
     );
   }
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
       {entries.map((e) => {
         const active = e.id === selectedId;
         const trackColor = TRACK_COLOR_CSS[e.track] ?? TRACK_COLOR_CSS.control;
@@ -30,7 +31,7 @@ export function ScenarioPicker({
             onClick={() => onSelect(e.id)}
             aria-pressed={active}
             style={{ "--track-color": trackColor } as React.CSSProperties}
-            className={`scenario-card group relative flex min-w-[180px] flex-col gap-1 border px-3 py-2 text-left ${
+            className={`scenario-card group relative flex min-w-0 flex-col sm:min-w-[180px] gap-1 border px-3 py-2 text-left ${
               active
                 ? "border-line-strong bg-panel-2"
                 : "border-line bg-panel hover:border-line-strong hover:bg-panel-2"
@@ -50,7 +51,7 @@ export function ScenarioPicker({
               >
                 {e.track.toUpperCase()}
               </span>
-              <span className="num text-[9px] tracking-[0.1em] text-ink-faint">{e.id}</span>
+              <span className="num hidden text-[9px] tracking-[0.1em] text-ink-faint sm:inline">{e.id}</span>
             </span>
           </button>
         );

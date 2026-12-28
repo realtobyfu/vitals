@@ -9,7 +9,7 @@ the frontend at `/api/live`. Request body:
   "intervention": {
     "featureId": "L17-4215",
     "mode": "cap",            // "ablate" | "cap" | "amplify" | null
-    "value": 4.0              // cap ceiling c, or amplify strength k; ignored for ablate
+    "value": 176.7            // cap ceiling c, or amplify strength k; ignored for ablate
   },
   "maxTokens": 512,
   "temperature": 0.7
@@ -17,6 +17,10 @@ the frontend at `/api/live`. Request body:
 ```
 
 `intervention` may be `null` (baseline run).
+
+`value` is in the raw activation units of that feature, typically hundreds
+(compare the feature's `displayMax` in `features.json`). The server applies it as
+given; it does not rescale.
 
 ## Events
 

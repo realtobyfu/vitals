@@ -55,6 +55,10 @@ First cold start downloads Gemma 3 4B + the SAE into the volume (minutes);
 afterwards scale-to-zero keeps cost at ~$0 idle. Point the frontend's
 `/api/live` proxy at the deployed URL.
 
+A container accepts several requests at once. One forward pass runs at a time
+and streams interleave between tokens; each pass carries its own steering, so
+requests do not affect each other's interventions.
+
 ## Latency notes
 
 Per-token overhead of the vitals extraction is one matmul against the 16k×2560

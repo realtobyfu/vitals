@@ -5,12 +5,16 @@ encoder (only the tracked feature columns from contracts/features.json — one
 small matmul plus an index), records pre-intervention activations, and
 optionally applies steering interventions before the residual flows onward.
 
+Requests may overlap: one forward pass runs at a time, and streams interleave
+between tokens. Each pass carries its own steering, and none is kept after it.
+
 Heavy dependencies (torch / transformers / sae_lens) are imported lazily so
 this module can be imported without a GPU environment.
 """
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -66,6 +70,14 @@ class _TrackedSae:
         return torch.relu(pre)
 
 
+@dataclass
+class _ForwardContext:
+    """What one forward pass tells the hook, and what the hook hands back."""
+
+    interventions: Sequence[Intervention]
+    acts: Any = None  # (b, s, k) PRE-intervention
+
+
 def _decoder_layers(model):
     """Locate the decoder layer list across HF architectures.
 
@@ -87,6 +99,8 @@ def _decoder_layers(model):
 
 class GemmaVitalsModel:
     """ModelBackend implementation over HF transformers + SAELens."""
+
+    is_synthetic = False
 
     def __init__(
         self,
@@ -130,25 +144,33 @@ class GemmaVitalsModel:
         )
         del sae
 
-        self._layer_module = _decoder_layers(self.model)[self.manifest.layer]
-        # Per-forward state used by the hook:
-        self._captured: list[Any] = []
-        self._active_interventions: list[Intervention] = []
+        self._attach(_decoder_layers(self.model)[self.manifest.layer])
+
+    def _attach(self, layer_module: Any) -> None:
+        """Hook the layer whose residual stream the SAE reads."""
+        self._layer_module = layer_module
+        # Per-forward state read by the hook. Only _forward_capture sets it, for
+        # one pass at a time under the lock; between passes it is None.
+        self._forward_lock = threading.Lock()
+        self._context: _ForwardContext | None = None
         self._hook_handle = self._layer_module.register_forward_hook(self._hook)
 
     # ---------------------------------------------------------------- hook --
 
     def _hook(self, module: Any, inputs: Any, output: Any) -> Any:
         """Capture tracked activations at layer-17 resid_post; optionally steer."""
+        context = self._context
+        if context is None:  # not one of our forward passes
+            return output
         hidden = output[0] if isinstance(output, tuple) else output  # (b, s, d)
         acts = self._sae.encode(hidden)  # (b, s, k) PRE-intervention
-        self._captured.append(acts.detach().float().cpu())
+        context.acts = acts.detach().float().cpu()
 
-        if not self._active_interventions:
+        if not context.interventions:
             return output
 
         steered = hidden
-        for iv in self._active_interventions:
+        for iv in context.interventions:
             k = self.manifest.feature_ids.index(iv.feature_id)
             steered = apply_intervention(
                 steered, acts[..., k], self._sae.directions[k], iv.mode, iv.value
@@ -168,17 +190,27 @@ class GemmaVitalsModel:
                 out[fid] = v
         return out
 
-    def _forward_capture(self, input_ids: Any, past_key_values: Any = None) -> Any:
-        """Run one forward pass; returns the model output. Captured activations
-        for the new positions land in self._captured."""
+    def _forward_capture(
+        self,
+        input_ids: Any,
+        past_key_values: Any = None,
+        interventions: Sequence[Intervention] = (),
+    ) -> tuple[Any, Any]:
+        """Run one forward pass, steered by `interventions`. Returns the model
+        output and the (b, s, k) activations captured at the new positions."""
         import torch
 
-        with torch.no_grad():
-            return self.model(
-                input_ids=input_ids,
-                past_key_values=past_key_values,
-                use_cache=True,
-            )
+        with self._forward_lock, torch.no_grad():
+            context = self._context = _ForwardContext(interventions)
+            try:
+                out = self.model(
+                    input_ids=input_ids,
+                    past_key_values=past_key_values,
+                    use_cache=True,
+                )
+            finally:
+                self._context = None
+        return out, context.acts
 
     # ------------------------------------------------------------ interface --
 
@@ -188,9 +220,8 @@ class GemmaVitalsModel:
         ids = self.tokenizer(text, add_special_tokens=False)["input_ids"]
         if not ids:
             return []
-        self._captured, self._active_interventions = [], []
-        self._forward_capture(torch.tensor([ids], device=self.device))
-        acts = self._captured[-1][0]  # (s, k)
+        _, captured = self._forward_capture(torch.tensor([ids], device=self.device))
+        acts = captured[0]  # (s, k)
         pieces = _token_pieces(self.tokenizer, ids)
         return [
             PromptToken(t=piece, acts=self._sparse_acts(acts[i]))
@@ -207,7 +238,7 @@ class GemmaVitalsModel:
     ) -> GenerationStream:
         import torch
 
-        interventions = normalize_interventions(intervention)
+        interventions = tuple(normalize_interventions(intervention))
         if interventions:
             log_interventions(interventions, self.manifest.layer)
 
@@ -217,9 +248,8 @@ class GemmaVitalsModel:
         input_ids = torch.tensor([prompt_ids], device=self.device)
 
         # Prompt forward: capture prompt vitals, no steering on the prompt.
-        self._captured, self._active_interventions = [], []
-        out = self._forward_capture(input_ids)
-        prompt_acts = self._captured[-1][0]  # (s, k)
+        out, captured = self._forward_capture(input_ids)
+        prompt_acts = captured[0]  # (s, k)
         prompt_pieces = _token_pieces(self.tokenizer, prompt_ids)
         prompt_tokens = [
             PromptToken(t=piece, acts=self._sparse_acts(prompt_acts[i]))
@@ -238,34 +268,25 @@ class GemmaVitalsModel:
             eos_ids.add(end_of_turn)
 
         def _stream() -> Iterator[GenToken]:
-            nonlocal out
-            # Steering applies at every generated token position.
-            self._active_interventions = interventions
-            try:
-                past = out.past_key_values
-                next_id = _sample(out.logits[0, -1])
-                generated: list[int] = []
-                prev_text = ""
-                for index in range(max_tokens):
-                    if next_id in eos_ids:
-                        break
-                    generated.append(next_id)
-                    self._captured = []
-                    step = self._forward_capture(
-                        torch.tensor([[next_id]], device=self.device),
-                        past_key_values=past,
-                    )
-                    past = step.past_key_values
-                    acts_row = self._captured[-1][0, -1]  # PRE-intervention
-                    cur_text = self.tokenizer.decode(
-                        generated, skip_special_tokens=False
-                    )
-                    piece, prev_text = cur_text[len(prev_text):], cur_text
-                    yield GenToken(
-                        index=index, t=piece, acts=self._sparse_acts(acts_row)
-                    )
-                    next_id = _sample(step.logits[0, -1])
-            finally:
-                self._active_interventions = []
+            past = out.past_key_values
+            next_id = _sample(out.logits[0, -1])
+            generated: list[int] = []
+            prev_text = ""
+            for index in range(max_tokens):
+                if next_id in eos_ids:
+                    break
+                generated.append(next_id)
+                # Steering applies at every generated token position.
+                step, captured = self._forward_capture(
+                    torch.tensor([[next_id]], device=self.device),
+                    past_key_values=past,
+                    interventions=interventions,
+                )
+                past = step.past_key_values
+                acts_row = captured[0, -1]  # PRE-intervention
+                cur_text = self.tokenizer.decode(generated, skip_special_tokens=False)
+                piece, prev_text = cur_text[len(prev_text):], cur_text
+                yield GenToken(index=index, t=piece, acts=self._sparse_acts(acts_row))
+                next_id = _sample(step.logits[0, -1])
 
         return GenerationStream(prompt_tokens=prompt_tokens, tokens=_stream())

@@ -1,11 +1,16 @@
 """Validate everything under data/ against the contracts. Exit nonzero on failure.
 
+Also enforces the honesty rule for authored files (no result-style wording, no
+strength in prose that contradicts the intervention) and checks that the copies
+the site serves from web/public/ match data/.
+
 Usage: python -m pipeline.synthetic.validate   (from the repo root)
 Requires: pip install jsonschema
 """
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -15,6 +20,7 @@ from referencing import Registry, Resource
 REPO = Path(__file__).resolve().parents[2]
 CONTRACTS = REPO / "contracts"
 DATA = REPO / "data"
+PUBLIC = REPO / "web" / "public"
 
 MANIFEST = json.loads((CONTRACTS / "features.json").read_text())
 FEATURE_IDS = {f["id"] for f in MANIFEST["features"]}
@@ -34,6 +40,56 @@ errors: list[str] = []
 def fail(msg: str) -> None:
     errors.append(msg)
     print(f"FAIL {msg}")
+
+
+# Wording that reports an outcome. Authored files have no outcomes to report, so
+# any of these in their prose is a mistake. Matched case-insensitively.
+RESULT_PHRASES = (
+    "scores were",      # no eval has run
+    "cleanest result",  # ranks results that do not exist
+    "proof",            # authored data proves nothing
+    "anticipates",      # claims a feature leads the text
+    "achieves most",    # compares interventions that never ran
+    "reported as such",  # presents an example as a report
+)
+# Decimal or explicitly signed numbers, i.e. how a steering strength gets typed.
+STRENGTH_RE = re.compile(r"[+\u2212-]?\d+\.\d+|\+\d+")
+
+
+def honesty_errors(doc: dict) -> list[str]:
+    """Messages for prose in an authored file that claims more than it can.
+
+    Pure: takes a parsed replay or comparison, returns messages (empty if fine).
+    Real recordings (synthetic: false) are exempt.
+    """
+    if not doc.get("synthetic"):
+        return []
+    prose = [(k, doc[k]) for k in ("description", "notes") if doc.get(k)]
+    prose += [(f"turn {i} annotation", t["annotation"])
+              for i, t in enumerate(doc.get("turns", [])) if t.get("annotation")]
+    out = []
+    for where, text in prose:
+        for phrase in RESULT_PHRASES:
+            if re.search(rf"\b{re.escape(phrase)}\b", text, re.IGNORECASE):
+                out.append(f"{where} uses result wording {phrase!r} in a synthetic file")
+    if "intervention" in doc:
+        value = doc["intervention"].get("value")
+        for where, text in prose:
+            for m in STRENGTH_RE.findall(text):
+                if value is None or float(m.replace("\u2212", "-")) != value:
+                    out.append(f"{where} states {m}, but intervention.value is {value}")
+    return out
+
+
+def check_public_copies(data: Path = DATA, public: Path = PUBLIC) -> None:
+    """The site serves copies of data/; a stale copy would show old text."""
+    for sub in ("replays", "comparisons"):
+        ours = {p.name: p.read_bytes() for p in (data / sub).glob("*.json")}
+        served = {p.name: p.read_bytes() for p in (public / sub).glob("*.json")}
+        for name in sorted(ours.keys() | served.keys()):
+            if ours.get(name) != served.get(name):
+                fail(f"web/public/{sub}/{name} differs from data/{sub}/{name}; "
+                     f"copy data/{sub}/*.json over it")
 
 
 def check_tokens(tokens: list[dict], where: str) -> None:
@@ -60,6 +116,8 @@ def check_replays() -> int:
             check_tokens(turn.get("tokens", []), f"{path.name} turn {ti}")
         if not doc.get("synthetic"):
             fail(f"{path.name}: synthetic must be true until real runs land")
+        for msg in honesty_errors(doc):
+            fail(f"{path.name}: {msg}")
     return n
 
 
@@ -85,6 +143,8 @@ def check_comparisons() -> int:
             feat = iv["featureId"]
             if any(feat in t.get("acts", {}) for t in doc["steered"]["tokens"]):
                 fail(f"{path.name}: ablated feature {feat} still present in steered run")
+        for msg in honesty_errors(doc):
+            fail(f"{path.name}: {msg}")
     return n
 
 
@@ -134,6 +194,7 @@ def main() -> None:
     nc = check_comparisons()
     ns = check_scenarios()
     check_reconstruction()
+    check_public_copies()
     print(f"validated: {ns} scenarios, {nr} replays, {nc} comparisons")
     if errors:
         print(f"{len(errors)} error(s)")

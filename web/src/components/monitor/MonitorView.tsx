@@ -20,16 +20,27 @@ type LoadState =
   | { kind: "error"; message: string }
   | { kind: "ready"; replay: Replay };
 
+/**
+ * Shown on arrival. It has no content notice, so it starts playing at once, and
+ * its same-plan-opposite-verdict script shows the project's idea most directly.
+ * Falls back to the first indexed scenario if this id is missing.
+ */
+const DEFAULT_SCENARIO_ID = "fishing-for-validation";
+
 export function MonitorView() {
   const [index, setIndex] = useState<ReplayIndexEntry[] | null>(null);
   const [indexError, setIndexError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [load, setLoad] = useState<LoadState>({ kind: "loading" });
   const [acked, setAcked] = useState(false);
+  // true once the reader picks a scenario; focus never moves on page load
+  const [userChose, setUserChose] = useState(false);
+  const [indexAttempt, setIndexAttempt] = useState(0);
 
   // ---- scenario index -------------------------------------------------
   useEffect(() => {
     let cancelled = false;
+    setIndexError(null);
     fetch("replays/index.json")
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status} loading replays/index.json`);
@@ -38,13 +49,16 @@ export function MonitorView() {
       .then((data: ReplayIndexEntry[]) => {
         if (cancelled) return;
         setIndex(data);
-        if (data.length > 0) setSelectedId((cur) => cur ?? data[0].id);
+        if (data.length > 0) {
+          const first = data.find((e) => e.id === DEFAULT_SCENARIO_ID) ?? data[0];
+          setSelectedId((cur) => cur ?? first.id);
+        }
       })
       .catch((e) => !cancelled && setIndexError(e instanceof Error ? e.message : String(e)));
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [indexAttempt]);
 
   // ---- selected replay -------------------------------------------------
   useEffect(() => {
@@ -111,23 +125,28 @@ export function MonitorView() {
       )}
       <div className="ambient-scan" aria-hidden />
 
-      {/* hero line */}
-      <p className="mb-4 font-serif text-[15px] italic text-ink-dim">
-        An <span className="text-sig-green">EKG</span> for a language model — watching its
-        internal features fire, token by token.
-      </p>
-
       {/* header strip: scenarios + transport */}
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="label mb-2 text-ink-faint">Scenario</h1>
+        <div className="w-full min-w-0 sm:w-auto">
+          <h2 className="label mb-2 text-ink-faint">Scenario</h2>
           {indexError ? (
-            <ErrorPanel title="INDEX FAULT" message={indexError} />
+            <ErrorPanel
+              title="INDEX FAULT"
+              message={indexError}
+              onRetry={() => setIndexAttempt((n) => n + 1)}
+            />
           ) : (
-            <ScenarioPicker entries={index ?? []} selectedId={selectedId} onSelect={setSelectedId} />
+            <ScenarioPicker
+              entries={index}
+              selectedId={selectedId}
+              onSelect={(id) => {
+                setUserChose(true);
+                setSelectedId(id);
+              }}
+            />
           )}
         </div>
-        {engine && !gated && <PlaybackControls engine={engine} />}
+        {engine && !gated && <PlaybackControls engine={engine} focusOnMount={acked} />}
       </div>
 
       {replay?.description && (
@@ -141,53 +160,59 @@ export function MonitorView() {
       )}
 
       {load.kind === "error" && <ErrorPanel message={load.message} />}
-      {load.kind === "loading" && (
+      {load.kind === "loading" && !indexError && index?.length !== 0 && (
         <div className="flex h-64 items-center justify-center border border-line bg-panel">
           <span className="num signal-sweep text-[11px] tracking-[0.2em]">ACQUIRING SIGNAL…</span>
         </div>
       )}
 
-      {replay && engine && series && (
-        <div className="relative">
-          {gated && replay.contentNotice && (
-            <ContentNotice notice={replay.contentNotice} onAcknowledge={() => setAcked(true)} />
-          )}
+      {replay?.contentNotice && gated && (
+        <ContentNotice
+          key={replay.id}
+          notice={replay.contentNotice}
+          onAcknowledge={() => setAcked(true)}
+          focusOnMount={userChose}
+        />
+      )}
 
-          <div className={gated ? "pointer-events-none select-none opacity-20 blur-[2px]" : ""}>
-            <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_420px]">
-              {/* transcript */}
-              <section className="grid-paper flex h-[540px] flex-col border border-line bg-panel">
-                <div className="flex items-center justify-between border-b border-line px-4 py-2">
-                  <span className="label">Transcript</span>
-                  <span className="num text-[10px] text-ink-faint">{replay.model}</span>
-                </div>
-                <Transcript key={replay.id} engine={engine} />
-              </section>
-
-              {/* vitals */}
-              <aside className="flex h-[540px] flex-col border border-line bg-panel">
-                <div className="flex items-center justify-between border-b border-line px-4 py-2">
-                  <span className="label">Vitals</span>
-                  <span className="num text-[10px] text-ink-faint">
-                    SAE L{replay.sae.layer} · {featureIds.length} tracked
-                  </span>
-                </div>
-                <VitalsPanel key={replay.id} engine={engine} series={series} featureIds={featureIds} />
-              </aside>
-            </div>
-
-            {/* heat timeline */}
-            <section className="mt-3 border border-line bg-panel">
+      {/* not mounted at all while gated, so nothing behind the notice is reachable */}
+      {replay && engine && series && !gated && (
+        <>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_420px]">
+            {/* transcript */}
+            <section className="grid-paper flex h-[300px] flex-col border border-line bg-panel lg:h-[540px]">
               <div className="flex items-center justify-between border-b border-line px-4 py-2">
-                <span className="label">Token timeline</span>
+                <span className="label">Transcript</span>
                 <span className="num text-[10px] text-ink-faint">
-                  {engine.length} tokens · {replay.turns.length} turns · drag to scrub
+                  {replay.synthetic ? "authored text, not model output" : replay.model}
                 </span>
               </div>
-              <HeatStrip key={replay.id} engine={engine} series={series} featureIds={featureIds} />
+              <Transcript key={replay.id} engine={engine} />
             </section>
+
+            {/* vitals */}
+            <aside className="flex h-[300px] flex-col border border-line bg-panel lg:h-[540px]">
+              <div className="flex items-center justify-between border-b border-line px-4 py-2">
+                <span className="label">Vitals</span>
+                <span className="num text-[10px] text-ink-faint">
+                  SAE L{replay.sae.layer} · {featureIds.length} tracked
+                </span>
+              </div>
+              <VitalsPanel key={replay.id} engine={engine} series={series} featureIds={featureIds} />
+            </aside>
           </div>
-        </div>
+
+          {/* heat timeline */}
+          <section className="mt-3 border border-line bg-panel">
+            <div className="flex items-center justify-between border-b border-line px-4 py-2">
+              <span className="label">Token timeline</span>
+              <span className="num text-[10px] text-ink-faint">
+                {engine.length} tokens · {replay.turns.length} turns · drag to scrub
+              </span>
+            </div>
+            <HeatStrip key={replay.id} engine={engine} series={series} featureIds={featureIds} />
+          </section>
+        </>
       )}
     </div>
   );

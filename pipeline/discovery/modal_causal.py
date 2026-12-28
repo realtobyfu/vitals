@@ -37,20 +37,20 @@ app = modal.App("vitals-discovery-causal")
     ],
     timeout=3600,
 )
-def causal(concept: str, review_json: str, amplify: float = 6.0,
+def causal(concept: str, review_json: str, amplify_fraction: float = 0.5,
            threshold: float = 0.5) -> str:
     """Stage 3 on an L4; takes the review sheet's text, returns causal JSON."""
     from pipeline.discovery import causal_check
 
     review = json.loads(review_json)
-    doc = causal_check.run(concept, review, amplify=amplify,
+    doc = causal_check.run(concept, review, amplify_fraction=amplify_fraction,
                            threshold=threshold, device="cuda")
     weights_volume.commit()
     return json.dumps(doc, indent=2)
 
 
 @app.local_entrypoint()
-def main(concept: str, review: str = "", amplify: float = 6.0,
+def main(concept: str, review: str = "", amplify_fraction: float = 0.5,
          threshold: float = 0.5) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     review_path = Path(review) if review else OUT / f"{concept}.review.json"
@@ -60,7 +60,7 @@ def main(concept: str, review: str = "", amplify: float = 6.0,
             "verdicts first (see RUNBOOK.md)"
         )
     doc = causal.remote(concept, review_path.read_text(),
-                        amplify=amplify, threshold=threshold)
+                        amplify_fraction=amplify_fraction, threshold=threshold)
     out_path = OUT / f"{concept}.causal.json"
     out_path.write_text(doc)
     print(f"wrote {out_path}")

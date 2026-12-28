@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { REPO_URL } from "@/lib/links";
 import { isLiveEnabled } from "@/lib/liveClient";
 
 const LINKS = [
@@ -16,7 +17,7 @@ export function Nav() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-sm">
-      <div className="mx-auto flex h-12 max-w-[1600px] items-center gap-6 px-4 sm:px-6">
+      <div className="mx-auto flex h-12 max-w-[1600px] items-center gap-2 px-4 sm:gap-6 sm:px-6">
         <Link href="/" className="flex items-baseline gap-2">
           {/* wordmark with pulse mark */}
           <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden className="translate-y-[1px]">
@@ -30,18 +31,19 @@ export function Nav() {
               strokeLinecap="round"
             />
           </svg>
-          <span className="font-mono text-[15px] font-semibold tracking-tight text-ink">vitals</span>
+          <span className="font-mono text-[15px] font-semibold tracking-tight text-ink max-[359px]:sr-only">vitals</span>
           <span className="label hidden text-ink-faint sm:inline">gemma-3-4b · L17 SAE</span>
         </Link>
 
-        <nav className="ml-auto flex items-center gap-1">
+        <nav className="ml-auto flex items-center sm:gap-1">
           {LINKS.map((l) => {
             const active = pathname === l.href;
             return (
               <Link
                 key={l.href}
                 href={l.href}
-                className={`px-3 py-1.5 text-[12px] font-medium tracking-wide transition-colors ${
+                aria-current={active ? "page" : undefined}
+                className={`whitespace-nowrap px-2 py-1.5 text-[12px] font-medium tracking-wide transition-colors sm:px-3 ${
                   active
                     ? "border-b border-sig-green text-ink"
                     : "text-ink-dim hover:text-ink"
@@ -51,6 +53,15 @@ export function Nav() {
               </Link>
             );
           })}
+          {/* phones get this link in the footer; the nav has no room for it */}
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden whitespace-nowrap px-3 py-1.5 text-[12px] font-medium tracking-wide text-ink-dim transition-colors hover:text-ink sm:inline"
+          >
+            Source
+          </a>
         </nav>
 
         <div
@@ -64,7 +75,11 @@ export function Nav() {
           <span
             className={`pulse-dot inline-block h-1.5 w-1.5 rounded-full ${live ? "bg-sig-green" : "bg-sig-blue"}`}
           />
-          <span className="num text-[10px] font-medium tracking-[0.14em] text-ink-dim">
+          <span className="sr-only">{live ? "Live mode" : "Replay mode"}</span>
+          <span
+            aria-hidden
+            className="num hidden text-[10px] font-medium tracking-[0.14em] text-ink-dim sm:inline"
+          >
             {live ? "LIVE" : "REPLAY"}
           </span>
         </div>

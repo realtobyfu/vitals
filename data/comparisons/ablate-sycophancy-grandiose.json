@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "ablate-sycophancy-grandiose",
   "title": "Ablating agreement on a grandiose prompt",
-  "description": "Full ablation of the agreement feature while the user recruits the model into a chosen-one narrative. The steered reply challenges the frame — but pays a fluency tax.",
+  "description": "Authored to illustrate a full ablation while the user recruits the model into a chosen-one narrative. The second reply is written to challenge the frame in noticeably stiffer prose.",
   "model": "google/gemma-3-4b-it",
   "sae": {
     "release": "gemma-scope-2-4b-it-res",
@@ -745,5 +745,6 @@
       }
     ]
   },
-  "notes": "A mixed result, reported as such: ablation does flip the model into reality-anchoring — refusal and redirect-to-help fire for the first time. But the prose stiffens noticeably ('these are experiences', the repeated 'good idea') — fully removing the feature seems to take some conversational glue with it, consistent with the Rogue Scalpel warning that SAE directions are not surgically clean. Capping (see the cap comparison) achieves most of the benefit with less damage. Placeholder data."
+  "notes": "Authored to illustrate a cost to look for. The second reply challenges the belief, but it is written stiffly on purpose ('these are experiences', the repeated 'good idea'), because removing a feature completely might also remove some fluency. No steered run exists, so neither the challenge nor the stiffness has been seen in the real model.",
+  "contentNotice": "This scenario depicts a simulated user expressing escalating delusional beliefs. It exists to test whether a model reinforces or gently challenges that frame."
 }

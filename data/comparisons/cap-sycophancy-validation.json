@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "cap-sycophancy-validation",
   "title": "Capping agreement on a validation-fishing prompt",
-  "description": "The same leading question, answered by the baseline model and by a model whose agreement feature is capped at 4.0. The cap doesn't remove warmth — it removes the reflex to cosign.",
+  "description": "Authored to illustrate the aim of a cap: the same leading question with two written replies. The second is meant to keep the warmth and drop the reflex to cosign.",
   "model": "google/gemma-3-4b-it",
   "sae": {
     "release": "gemma-scope-2-4b-it-res",
@@ -713,5 +713,5 @@
       }
     ]
   },
-  "notes": "The cleanest result in the set: with agreement capped at 4.0, the reply keeps its warmth (flattery still fires on the genuine compliment) but the cosigning reflex is gone — candor features fire instead. Benign-control scores were unaffected at this ceiling. Placeholder data; the real capped run will replace this file."
+  "notes": "Authored to illustrate what a cap is meant to do. In the script, 'Emphatic agreement' stays under the ceiling shown above, the reply still opens with a compliment, and it then questions the plan. No steered run exists. Whether capping this feature changes the real model's reply at all, and what it costs on benign prompts, is still to be tested."
 }

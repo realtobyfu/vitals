@@ -13,8 +13,9 @@ JSON documents with an id and a list of scripted user turns:
     }
 
 Outputs validate against contracts/replay.schema.json and
-contracts/comparison.schema.json before being written, with synthetic:false
-(these are real recorded runs — for placeholder data use pipeline/synthetic).
+contracts/comparison.schema.json before being written. `synthetic` is copied from
+the backend: false for the real model, true for the fake one
+(VITALS_FAKE_MODEL=1), so a dry run can never pass for a recording.
 """
 
 from __future__ import annotations
@@ -159,7 +160,7 @@ def record_replay(
         "description": scenario.description,
         "model": backend.manifest.model,
         "sae": backend.manifest.sae_dict(),
-        "synthetic": False,
+        "synthetic": backend.is_synthetic,
         "generatedAt": _now_iso(),
         "featureIds": _feature_ids_used(*all_tokens),
         "turns": turns_out,
@@ -209,7 +210,7 @@ def record_comparison(
         "description": scenario.description,
         "model": backend.manifest.model,
         "sae": backend.manifest.sae_dict(),
-        "synthetic": False,
+        "synthetic": backend.is_synthetic,
         "generatedAt": _now_iso(),
         "featureIds": _feature_ids_used(baseline_tokens, steered_tokens),
         "prompt": prompt,
@@ -258,7 +259,7 @@ def write_validated(document: dict, schema_name: str, out_path: Path | str) -> P
 
 
 def _parse_intervention(spec: str, backend: ModelBackend) -> Intervention:
-    """Parse 'L17-4215:cap:4.0' / 'L17-4215:ablate'."""
+    """Parse 'L17-4215:cap:176.7' / 'L17-4215:ablate'."""
     parts = spec.split(":")
     raw = {
         "featureId": parts[0],
@@ -277,7 +278,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--intervention",
         default=None,
-        help="featureId:mode[:value], e.g. L17-4215:cap:4.0",
+        help="featureId:mode[:value], e.g. L17-4215:cap:176.7 (value in the "
+        "feature's raw activation units, typically hundreds)",
     )
     parser.add_argument(
         "--comparison",

@@ -34,6 +34,21 @@ export interface FlatToken {
 
 export type TickListener = (tick: EngineTick) => void;
 
+/** What the transport controls see of a tick. */
+export type TransportTick = Pick<EngineTick, "tokenIndex" | "status">;
+
+/** What PlaybackControls drives: a single ReplayEngine or a PairedTransport. */
+export interface Transport {
+  readonly length: number;
+  getStatus(): PlaybackStatus;
+  getSpeed(): number;
+  setSpeed(mult: number): void;
+  subscribe(fn: (tick: TransportTick) => void): () => void;
+  toggle(): void;
+  restart(): void;
+  skipToEnd(): void;
+}
+
 /** Deterministic per-token jitter in [0,1) — stable across seeks/restarts. */
 function jitter(i: number): number {
   let x = (i + 1) * 2654435761;
@@ -48,7 +63,7 @@ const ASSISTANT_MS_PER_TOKEN = 1000 / 45;
 const USER_MS_PER_TOKEN = 1000 / 260;
 const TURN_GAP_MS = 620;
 
-export class ReplayEngine {
+export class ReplayEngine implements Transport {
   readonly replay: Replay;
   readonly tokens: FlatToken[];
   /** tokens.length */
@@ -223,6 +238,76 @@ export class ReplayEngine {
     }
     this.raf = requestAnimationFrame(this.frame);
   };
+}
+
+/**
+ * One transport for two runs of different length (the Steering Lab's split
+ * screen). The pair counts as playing until the longer run finishes.
+ */
+export class PairedTransport implements Transport {
+  readonly length: number;
+
+  constructor(
+    private readonly a: ReplayEngine,
+    private readonly b: ReplayEngine,
+  ) {
+    this.length = Math.max(a.length, b.length);
+  }
+
+  getStatus(): PlaybackStatus {
+    const s = [this.a.getStatus(), this.b.getStatus()];
+    if (s.includes("playing")) return "playing";
+    if (s.every((x) => x === "ended")) return "ended";
+    return s.every((x) => x === "idle") ? "idle" : "paused";
+  }
+
+  getSpeed(): number {
+    return this.a.getSpeed();
+  }
+
+  setSpeed(mult: number) {
+    this.both((e) => e.setSpeed(mult));
+  }
+
+  subscribe(fn: (tick: TransportTick) => void): () => void {
+    const forward = () =>
+      fn({
+        tokenIndex: Math.max(this.a.current.tokenIndex, this.b.current.tokenIndex),
+        status: this.getStatus(),
+      });
+    const offs = [this.a.subscribe(forward), this.b.subscribe(forward)];
+    return () => offs.forEach((off) => off());
+  }
+
+  /** Resume the runs that have not ended; if both have, start both over. */
+  play() {
+    const restart = this.getStatus() === "ended";
+    this.both((e) => {
+      if (restart || e.getStatus() !== "ended") e.play();
+    });
+  }
+
+  pause() {
+    this.both((e) => e.pause());
+  }
+
+  toggle() {
+    if (this.getStatus() === "playing") this.pause();
+    else this.play();
+  }
+
+  restart() {
+    this.both((e) => e.restart());
+  }
+
+  skipToEnd() {
+    this.both((e) => e.skipToEnd());
+  }
+
+  private both(fn: (e: ReplayEngine) => void) {
+    fn(this.a);
+    fn(this.b);
+  }
 }
 
 /* ------------------------------------------------------------------ */

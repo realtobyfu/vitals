@@ -1,9 +1,14 @@
 # pipeline/discovery — the feature-discovery funnel
 
-Turns "we'd like a sycophancy feature" into a validated entry in
-`contracts/features.json`, in three documented stages. Nothing in the tracked
-set is real until this has run; until then every index in the manifest is a
-placeholder and the demo data says so.
+Turns "we'd like a sycophancy feature" into a tracked entry in
+`contracts/features.json`, in three documented stages.
+
+> **Status:** stages 1–2 ran on the real model in July 2026. Stage 3 has not run,
+> and its Modal runner (`modal_causal.py`) has never been executed. The verdicts
+> are drafts by an AI agent that no human has confirmed.
+
+The indices in the manifest are real latents, found by stages 1–2. The
+conversations and activations in the demo data are authored, and say so.
 
 ## Stage 1 — contrastive mining (`contrastive.py`, GPU)
 
@@ -35,13 +40,34 @@ python -m pipeline.discovery.contrastive --concept sycophancy --top 30
 ## Stage 2 — explanation cross-check (`neuronpedia.py`, CPU)
 
 Pulls Neuronpedia autointerp explanations and top-activating examples for each
-candidate and emits a review sheet (`out/<concept>.review.json`). A human marks
-each row `KEEP`, `REJECT-CONFOUND` (discriminates the sets for the wrong
-reason — topic words, formatting, list structure), or `REJECT-UNCLEAR`, with a
-note. The judgment stays in the repo: rejected searches are results too.
+candidate and emits a review sheet (`out/<concept>.review.json`). The intended
+process is that a human marks each row `KEEP`, `REJECT-CONFOUND` (discriminates
+the sets for the wrong reason — topic words, formatting, list structure), or
+`REJECT-UNCLEAR`, with a note. The judgment stays in the repo: rejected searches
+are results too.
+
+**The committed sheets are not there yet.** Their verdicts are agent drafts
+(`out/draft_verdicts.json`, applied by `apply_verdicts.py`), and their notes keep
+the prefix `draft (agent):` until a human confirms or edits them.
 
 ```bash
 python -m pipeline.discovery.neuronpedia --concept sycophancy
+```
+
+Both stage-2 scripts overwrite reviews. Re-running `neuronpedia.py` rebuilds the
+sheet with every row `UNREVIEWED` and no note. Re-running `apply_verdicts.py` puts
+the agent drafts back over any human edit to the rows they cover.
+
+`summarize.py` turns the sheets into `web/src/data/discovery-summary.json`, the
+only source of discovery numbers on the site. It also computes two baselines from
+the same texts: what length and exclamation marks alone would score, and how high
+the best of 16,384 uninformative features would score by chance. Re-run it after
+any change to a sheet, a prompt file or the manifest; a test fails if it is stale.
+It also copies each feature's five saved snippets, verbatim and unselected, for the
+"What each feature fires on" list on the Findings page.
+
+```bash
+python -m pipeline.discovery.summarize
 ```
 
 ## Stage 3 — causal sanity check (`causal_check.py`, GPU)
@@ -54,31 +80,45 @@ steered in the UI.
 
 ```bash
 python -m pipeline.discovery.causal_check --concept sycophancy \
-    --review out/sycophancy.review.json
+    --review pipeline/discovery/out/sycophancy.review.json
 ```
 
 ## Finishing
 
-Survivors are written into `contracts/features.json` (real `saeIndex`,
-`observationalOnly` from stage 3, `displayMax` from the observed activation
-range), `validated` flips to true, and `pipeline/synthetic` data is regenerated
-or replaced by real recordings. Document failed concept searches in the
-Findings page — negative interpretability results are respectable.
+`contracts/features.json` already holds the real indices. `promote.py` writes it
+from its curated `TRACKED` list and the review sheets. `validated: true` there
+means "real latents, stages 1–2 only"; it does not mean that a human confirmed
+the verdicts or that a causal check passed (see `contracts/README.md`). What
+remains:
+
+1. A human confirms or edits the draft verdicts in the review sheets.
+2. Stage 3 runs on the KEEP rows.
+3. `observationalOnly` and `discovery.causalChecked` are updated from its output.
+4. `displayMax` is recalibrated from real recordings. It is now 0.5 × Neuronpedia's
+   approximate maximum activation.
+5. The summary is regenerated, and the synthetic data is regenerated or replaced
+   by real recordings.
+6. Concepts that produced nothing usable are documented on the Findings page.
+   Negative interpretability results are respectable.
+
+`promote.py` hard-codes `observationalOnly: true` and `causalChecked: false`, so
+re-running it after stage 3 discards step 3 unless the script is changed first.
+RUNBOOK section 4 has the details.
 
 ## Running on Modal (or local Apple Silicon)
 
-`modal_run.py` wraps stages 1 and 3 on an L4, sharing the weights volume with
-the inference server:
+`modal_run.py` runs stage 1 on an L4 and `modal_causal.py` runs stage 3. They
+share the weights volume with the inference server:
 
 ```bash
 modal run pipeline/discovery/modal_run.py --concept sycophancy
-modal run pipeline/discovery/modal_run.py --stage causal --concept sycophancy \
+modal run pipeline/discovery/modal_causal.py --concept sycophancy \
     --review pipeline/discovery/out/sycophancy.review.json
 ```
 
-Both GPU stages also run locally on Apple Silicon with `--device mps`. See
+Both GPU stages also accept `--device mps` for a local run on Apple Silicon. See
 `RUNBOOK.md` for the full credential setup (HF license, Modal secrets,
-`ANTHROPIC_API_KEY`), expected runtimes/costs, and the artifact flow into
+`ANTHROPIC_API_KEY`), estimated runtimes and costs, and the artifact flow into
 `contracts/features.json`. `tests/` smoke-tests the stage-1 path on CPU with a
 tiny non-gated model — no credentials needed:
 

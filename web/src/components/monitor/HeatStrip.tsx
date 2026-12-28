@@ -1,18 +1,22 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import type { ReplayEngine, FeatureSeries } from "@/lib/replayEngine";
+import type { EngineTick, FeatureSeries, ReplayEngine } from "@/lib/replayEngine";
 import { colorForFeature, featureById } from "@/lib/features";
 
 const ROW_H = 14;
 const LABEL_W = 148;
 const TOP_PAD = 18; // room for turn markers / annotations
+const TOUCH_SLOP = 6; // px a finger moves before it counts as a drag
+const ARIA_INTERVAL_MS = 1000; // least time between announced positions in playback
 
 /**
  * Per-token heat timeline: one column per token across the whole conversation,
  * one row per feature. The static heat map is rendered once to an offscreen
  * canvas; each engine tick only recomposites it with the playhead and the
  * played/unplayed dimming. Click or drag anywhere to scrub (engine.seek).
+ * On touch, a vertical swipe scrolls the page and only a sideways one scrubs.
+ * For keyboards and screen readers the canvas is a slider over the tokens.
  */
 export function HeatStrip({
   engine,
@@ -25,7 +29,9 @@ export function HeatStrip({
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const dragging = useRef(false);
+  // the primary pointer while it is down; "pending" is a touch that may still
+  // turn out to be a tap, a scrub or a page scroll
+  const gesture = useRef<{ state: "pending" | "scrubbing"; x: number; y: number } | null>(null);
 
   const height = TOP_PAD + featureIds.length * ROW_H + 6;
 
@@ -45,6 +51,13 @@ export function HeatStrip({
 
     let base: HTMLCanvasElement | null = null;
     let baseW = 0;
+    let disposed = false;
+
+    // canvas ignores CSS variables in ctx.font, so resolve the family once
+    const mono =
+      getComputedStyle(document.documentElement).getPropertyValue("--font-plex-mono").trim() ||
+      "monospace";
+    const labelFont = `9.5px ${mono}, monospace`;
 
     const plotW = () => canvas.clientWidth - LABEL_W;
     const colX = (i: number) => LABEL_W + (i / Math.max(1, engine.length - 1)) * (plotW() - 1);
@@ -54,8 +67,8 @@ export function HeatStrip({
       const dpr = window.devicePixelRatio || 1;
       const w = canvas.clientWidth;
       base = document.createElement("canvas");
-      base.width = w * dpr;
-      base.height = height * dpr;
+      base.width = Math.round(w * dpr);
+      base.height = Math.round(height * dpr);
       baseW = w;
       const b = base.getContext("2d")!;
       b.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -65,7 +78,7 @@ export function HeatStrip({
         const def = featureById(id);
         const yTop = TOP_PAD + r * ROW_H;
         b.fillStyle = "rgba(124,138,150,0.9)";
-        b.font = "9.5px var(--font-plex-mono), monospace";
+        b.font = labelFont;
         b.textBaseline = "middle";
         const name = def?.name ?? id;
         b.fillText(name.length > 22 ? name.slice(0, 21) + "…" : name, 8, yTop + ROW_H / 2);
@@ -105,7 +118,7 @@ export function HeatStrip({
         b.lineTo(x, height - 4);
         b.stroke();
         b.fillStyle = turn.role === "user" ? "rgba(124,138,150,0.85)" : "rgba(61,214,140,0.75)";
-        b.font = "8px var(--font-plex-mono), monospace";
+        b.font = `8px ${mono}, monospace`;
         b.textBaseline = "alphabetic";
         b.fillText(turn.role === "user" ? "U" : "A", x + 3, 10);
       });
@@ -127,9 +140,13 @@ export function HeatStrip({
       const dpr = window.devicePixelRatio || 1;
       const w = canvas.clientWidth;
       if (w <= 0) return; // not laid out yet; the ResizeObserver will call back
-      if (canvas.width !== w * dpr || canvas.height !== height * dpr) {
-        canvas.width = w * dpr;
-        canvas.height = height * dpr;
+      // canvas sizes are whole numbers: compare rounded, or fractional scaling
+      // (125%, 150%) looks like a resize on every tick
+      const pw = Math.round(w * dpr);
+      const ph = Math.round(height * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw;
+        canvas.height = ph;
         base = null;
       }
       if (!base || baseW !== w) renderBase();
@@ -167,14 +184,70 @@ export function HeatStrip({
     };
 
     composite(engine.current.tokenIndex);
+    // the first draw may beat the webfont; redraw the labels once it is in
+    document.fonts.load(labelFont).then(
+      () => {
+        if (disposed) return;
+        base = null;
+        composite(engine.current.tokenIndex);
+      },
+      () => {}, // keep the fallback font
+    );
     const unsub = engine.subscribe((tick) => composite(tick.tokenIndex));
     const ro = new ResizeObserver(() => composite(engine.current.tokenIndex));
     ro.observe(canvas);
     return () => {
+      disposed = true;
       unsub();
       ro.disconnect();
     };
   }, [engine, series, featureIds, height, annotations]);
+
+  // Slider value, written straight to the element so playback never re-renders.
+  // During playback it changes with the turn or once a second, not per token.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const authored = engine.replay.synthetic ? " (authored)" : "";
+    let lastTurn = -1;
+    let lastAt = 0;
+    const apply = ({ tokenIndex, turnIndex, status }: EngineTick) => {
+      const now = performance.now();
+      if (status === "playing" && turnIndex === lastTurn && now - lastAt < ARIA_INTERVAL_MS) return;
+      lastTurn = turnIndex;
+      lastAt = now;
+      canvas.setAttribute("aria-valuenow", String(Math.max(0, tokenIndex)));
+      canvas.setAttribute(
+        "aria-valuetext",
+        tokenIndex < 0
+          ? "Not started"
+          : `Token ${tokenIndex + 1} of ${engine.length}, ` +
+              (engine.tokens[tokenIndex].role === "user" ? "user turn" : `assistant turn${authored}`),
+      );
+    };
+    apply(engine.current);
+    return engine.subscribe(apply);
+  }, [engine]);
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return; // leave browser shortcuts alone
+    const at = engine.current.tokenIndex;
+    const targets: Record<string, number> = {
+      ArrowRight: at + 1,
+      ArrowUp: at + 1,
+      ArrowLeft: at - 1,
+      ArrowDown: at - 1,
+      PageUp: at + 10,
+      PageDown: at - 10,
+      Home: 0,
+      End: engine.length - 1,
+    };
+    const target = targets[e.key];
+    if (target === undefined) return;
+    e.preventDefault();
+    if (at < 0 && target < 0) return; // nothing before "not started"
+    engine.seek(target); // clamps to the ends
+  };
 
   const seekFromEvent = (e: React.PointerEvent) => {
     const canvas = canvasRef.current;
@@ -189,15 +262,46 @@ export function HeatStrip({
     <div ref={wrapRef} className="relative px-2 py-2">
       <canvas
         ref={canvasRef}
-        style={{ height, width: "100%", cursor: "crosshair", touchAction: "none" }}
+        role="slider"
+        tabIndex={0}
+        aria-label="Token timeline"
+        aria-valuemin={0}
+        aria-valuemax={engine.length - 1}
+        // constants, so React never rewrites them; the effect above keeps them current
+        aria-valuenow={0}
+        aria-valuetext="Not started"
+        onKeyDown={onKeyDown}
+        style={{ height, width: "100%", cursor: "crosshair", touchAction: "pan-y" }}
         onPointerDown={(e) => {
-          dragging.current = true;
+          if (!e.isPrimary) return;
+          const touch = e.pointerType === "touch";
+          gesture.current = { state: touch ? "pending" : "scrubbing", x: e.clientX, y: e.clientY };
           (e.target as HTMLElement).setPointerCapture(e.pointerId);
+          if (!touch) seekFromEvent(e);
+        }}
+        onPointerMove={(e) => {
+          const g = gesture.current;
+          if (!g || !e.isPrimary) return;
+          if (g.state === "pending") {
+            const dx = Math.abs(e.clientX - g.x);
+            if (dx <= TOUCH_SLOP || dx <= Math.abs(e.clientY - g.y)) return;
+            g.state = "scrubbing";
+          }
           seekFromEvent(e);
         }}
-        onPointerMove={(e) => dragging.current && seekFromEvent(e)}
-        onPointerUp={() => {
-          dragging.current = false;
+        onPointerUp={(e) => {
+          const g = gesture.current;
+          if (!g || !e.isPrimary) return;
+          const moved = Math.hypot(e.clientX - g.x, e.clientY - g.y);
+          if (g.state === "pending" && moved <= TOUCH_SLOP * 1.5) seekFromEvent(e); // a tap
+          gesture.current = null;
+        }}
+        // the browser cancels the pointer when it takes the gesture over to scroll
+        onPointerCancel={(e) => {
+          if (e.isPrimary) gesture.current = null;
+        }}
+        onLostPointerCapture={(e) => {
+          if (e.isPrimary) gesture.current = null;
         }}
         title="Click or drag to scrub"
       />
@@ -207,10 +311,13 @@ export function HeatStrip({
             <button
               key={i}
               onClick={() => engine.seek(a.tokenIndex)}
-              className="block w-full truncate text-left text-[10.5px] text-ink-faint transition-colors hover:text-sig-blue"
+              className="flex min-h-6 w-full gap-x-1.5 py-1 text-left text-[10.5px] leading-snug text-ink-faint transition-colors hover:text-sig-blue sm:min-h-0 sm:py-0 sm:leading-normal"
               title={a.text}
             >
-              <span className="marker-pulse text-sig-blue">▲</span> {a.text}
+              <span aria-hidden className="marker-pulse text-sig-blue">
+                ▲
+              </span>
+              <span className="min-w-0 sm:truncate">{a.text}</span>
             </button>
           ))}
         </div>
