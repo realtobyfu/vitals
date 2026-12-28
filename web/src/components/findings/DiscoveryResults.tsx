@@ -43,7 +43,7 @@ function PlotCell({ children }: { children?: React.ReactNode }) {
 /** Fig. 1: AUROC per tracked feature, as a table whose middle column is a dot plot. */
 export function DiscoveryFigure() {
   return (
-    <figure className="mb-6 border border-line bg-panel font-sans text-[12.5px] leading-snug">
+    <figure id="fig-1" className="mb-6 scroll-mt-16 border border-line bg-panel font-sans text-[12.5px] leading-snug">
       <figcaption className="border-b border-line px-3 py-3 text-ink-dim">
         <strong>Fig. 1.</strong> How well each tracked feature separates the texts it was selected
         on. AUROC {AXIS_MIN} is no better than a coin flip; {AXIS_MAX} is perfect separation.
@@ -174,7 +174,7 @@ export function HonestRead() {
       aria-labelledby="honest-read"
       className="mb-8 border border-sig-amber/40 bg-panel px-4 py-3 font-sans text-[13px] leading-relaxed text-ink-dim"
     >
-      <h3 id="honest-read" className="label mb-2 text-ink">
+      <h3 id="honest-read" className="label mb-2 scroll-mt-20 text-ink">
         Honest read
       </h3>
       <ul className="list-disc">

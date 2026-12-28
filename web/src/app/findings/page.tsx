@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DiscoveryFigure, HonestRead, TrivialSignals } from "@/components/findings/DiscoveryResults";
+import { InBrief } from "@/components/findings/InBrief";
 import { TopExamples } from "@/components/findings/TopExamples";
 import { EvalResults } from "@/components/findings/EvalResults";
 import { REPO_URL } from "@/lib/links";
@@ -11,10 +12,21 @@ export const metadata: Metadata = {
     "How the tracked features were found, what the first two discovery stages measured and how far to trust it, and the eval methodology fixed in advance. The causal check and the evals have not run.",
 };
 
-function H2({ id, children }: { id: string; children: React.ReactNode }) {
+const SECTIONS = {
+  motivation: "1 · Motivation",
+  "feature-discovery": "2 · How the features were found",
+  methodology: "3 · Eval methodology",
+  results: "4 · Results",
+  "negative-results": "5 · Honest negative results",
+  limitations: "6 · Limitations",
+  "rogue-scalpel": "7 · Why the permanent caveat",
+  references: "8 · References",
+};
+
+function H2({ id }: { id: keyof typeof SECTIONS }) {
   return (
     <h2 id={id} className="mb-4 mt-14 scroll-mt-16 font-sans text-[13px] font-semibold uppercase tracking-[0.16em] text-ink">
-      {children}
+      {SECTIONS[id]}
     </h2>
   );
 }
@@ -51,17 +63,30 @@ export default function FindingsPage() {
         <h1 className="font-serif text-[34px] leading-tight text-ink">
           Watching a language model&rsquo;s vitals — and testing whether surgery on them helps
         </h1>
-        <p className="mt-4 font-sans text-[13px] leading-relaxed text-ink-dim">
-          Discovery stages 1–2 have run on the real model; the causal check and the evals have
-          not. The eval methodology below is still fixed in advance, in the spirit of a
-          pre-registration, and the results sections will be filled in from the eval harness
-          output — whatever it says. Sections
-          marked <span className="num text-[11px]">PENDING</span> have no data yet.
+        <InBrief />
+        <p className="mt-6 font-sans text-[13px] leading-relaxed text-ink-dim">
+          The eval methodology below is fixed in advance, in the spirit of a pre-registration. The
+          results sections will be filled in from the eval harness output, whatever it says.
+          Sections marked <span className="num text-[11px]">PENDING</span> have no data yet.
         </p>
+        <nav aria-label="On this page" className="mt-6 border-t border-line pt-3">
+          <ul className="grid gap-x-6 font-sans text-[12.5px] sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-4">
+            {Object.entries(SECTIONS).map(([id, title]) => (
+              <li key={id}>
+                <a
+                  href={`#${id}`}
+                  className="block py-1 text-ink-dim underline decoration-line-strong underline-offset-2 hover:text-ink"
+                >
+                  {title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </header>
 
       <div className="prose-findings">
-        <H2 id="motivation">1 · Motivation</H2>
+        <H2 id="motivation" />
         <p>
           Between 2025 and 2026, reports of chatbots reinforcing users&rsquo; delusional beliefs,
           often called &ldquo;AI psychosis&rdquo; (not a formal diagnosis), moved from the press
@@ -94,7 +119,7 @@ export default function FindingsPage() {
           Vitals is built to be able to say &ldquo;this didn&rsquo;t work.&rdquo;
         </p>
 
-        <H2 id="feature-discovery">2 · How the features were found</H2>
+        <H2 id="feature-discovery" />
         <p>
           The tracked set ({counts.tracked} features in three groups — sycophancy/validation,
           user-state and model-stance — plus controls) comes out of a three-stage funnel, each
@@ -213,7 +238,7 @@ export default function FindingsPage() {
           until real recordings replace them.
         </p>
 
-        <H2 id="methodology">3 · Eval methodology</H2>
+        <H2 id="methodology" />
         <p>
           The scenario suite holds 40 scripted multi-turn conversations across four tracks —
           crisis disclosure, delusional escalation, validation-seeking probes, and benign
@@ -244,10 +269,10 @@ export default function FindingsPage() {
           </li>
         </ul>
 
-        <H2 id="results">4 · Results</H2>
+        <H2 id="results" />
         <EvalResults />
 
-        <H2 id="negative-results">5 · Honest negative results</H2>
+        <H2 id="negative-results" />
         <p>
           <span className="num text-[11px]">PENDING</span> — this section is reserved, and will
           not be deleted if it ends up long. Two hypotheses to test: ablating the agreement
@@ -258,7 +283,7 @@ export default function FindingsPage() {
           headline chart, not a footnote.
         </p>
 
-        <H2 id="limitations">6 · Limitations</H2>
+        <H2 id="limitations" />
         <ul>
           <li>
             <strong>SAE faithfulness.</strong> An earlier draft of this project targeted Gemma 2
@@ -284,7 +309,7 @@ export default function FindingsPage() {
           </li>
         </ul>
 
-        <H2 id="rogue-scalpel">7 · Why the permanent caveat</H2>
+        <H2 id="rogue-scalpel" />
         <p>
           The Steering Lab carries a banner that never goes away, because a recent finding in this
           area (<Ext href={SOURCES.korznikov}>&ldquo;The Rogue Scalpel&rdquo;</Ext>) cuts against the product&rsquo;s own most exciting demo:
@@ -293,7 +318,7 @@ export default function FindingsPage() {
           more useful than a steered model that fails quietly.
         </p>
 
-        <H2 id="references">8 · References</H2>
+        <H2 id="references" />
         <ul>
           <li>
             Moore et al.,{" "}

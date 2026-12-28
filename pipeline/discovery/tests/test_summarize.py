@@ -80,3 +80,10 @@ def test_facts_the_page_prose_relies_on():
     # "marked rejected only because it is a duplicate"
     notes = [n for r in s["keptAndRejected"] for n in r["rejectNotes"]]
     assert notes and all("duplicate" in n for n in notes)
+    # "the others that clear it come from the sycophancy and model stance sets, where
+    # text length or '!' count alone also separates the texts strongly"
+    concept_of = {f["id"]: f["concept"] for f in tracked}
+    others = [i for i in s["trackedAboveChanceReference"] if i != top["id"]]
+    assert others and len(others) < len(s["trackedAboveChanceReference"])
+    assert {concept_of[i] for i in others} == {"sycophancy", "model_stance"}
+    assert all(worst_cue(concepts[c]) >= 0.35 for c in ("sycophancy", "model_stance"))

@@ -19,7 +19,7 @@ export default function MonitorPage() {
           {setSizes} texts, the same texts used to select it. The playback below is authored,
           and the causal check has not run.{" "}
           <Link
-            href="/findings#feature-discovery"
+            href="/findings#in-brief"
             className="whitespace-nowrap text-sig-blue underline decoration-sig-blue/40 underline-offset-2 hover:decoration-sig-blue"
           >
             See what was actually measured
