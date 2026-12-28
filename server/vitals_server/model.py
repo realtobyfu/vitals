@@ -70,6 +70,27 @@ class _TrackedSae:
         return torch.relu(pre)
 
 
+def tracked_sae(sae: Any, indices: list[int]) -> _TrackedSae:
+    """Slice a SAELens SAE to `indices`, keeping its own input convention.
+
+    Every SAE has a b_dec, but only some subtract it before encoding. Gemma Scope
+    SAEs do not (apply_b_dec_to_input is False), so subtracting it there would
+    give activations that differ from the ones discovery ranked.
+    """
+    import torch
+
+    idx = torch.tensor(indices, device=sae.W_enc.device)
+    return _TrackedSae(
+        w_enc=sae.W_enc[:, idx].detach().clone(),
+        b_enc=sae.b_enc[idx].detach().clone(),
+        threshold=(
+            sae.threshold[idx].detach().clone() if hasattr(sae, "threshold") else None
+        ),
+        directions=sae.W_dec[idx].detach().clone(),
+        b_dec=sae.b_dec.detach().clone() if sae.cfg.apply_b_dec_to_input else None,
+    )
+
+
 @dataclass
 class _ForwardContext:
     """What one forward pass tells the hook, and what the hook hands back."""
@@ -130,18 +151,7 @@ class GemmaVitalsModel:
             sae = sae[0]
         sae = sae.to(device)
 
-        idx = torch.tensor(self.manifest.sae_indices, device=device)
-        self._sae = _TrackedSae(
-            w_enc=sae.W_enc[:, idx].detach().clone(),
-            b_enc=sae.b_enc[idx].detach().clone(),
-            threshold=(
-                sae.threshold[idx].detach().clone()
-                if hasattr(sae, "threshold")
-                else None
-            ),
-            directions=sae.W_dec[idx].detach().clone(),
-            b_dec=sae.b_dec.detach().clone() if hasattr(sae, "b_dec") else None,
-        )
+        self._sae = tracked_sae(sae, self.manifest.sae_indices)
         del sae
 
         self._attach(_decoder_layers(self.model)[self.manifest.layer])
